@@ -3256,3 +3256,80 @@ button:focus-visible, .nav-item:focus-visible,
     transition: none !important;
   }
 }
+
+/* ==========================================================
+   POPUP KONFIRMASI: animasi masuk/keluar + mobile compact
+   ========================================================== */
+@keyframes kw-confirm-backdrop-out {
+  from { opacity: 1; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+  to { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+}
+@keyframes kw-confirm-dialog-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(12px) scale(.96); }
+}
+.confirm-animation-backdrop {
+  background: rgba(8, 20, 38, .42) !important;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  padding: 18px !important;
+  transition: background .19s ease, backdrop-filter .19s ease;
+}
+.confirm-animation-dialog {
+  max-height: min(78vh, 520px);
+  overflow: hidden;
+  animation: kw-popup-enter .26s cubic-bezier(.18,.82,.25,1) both;
+  will-change: transform, opacity;
+}
+.confirm-animation-backdrop.is-closing {
+  animation: kw-confirm-backdrop-out .19s ease both;
+  pointer-events: none;
+}
+.confirm-animation-backdrop.is-closing .confirm-animation-dialog {
+  animation: kw-confirm-dialog-out .19s cubic-bezier(.4,0,.8,.3) both;
+}
+@media (max-width: 600px) {
+  .confirm-animation-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100vh;
+    padding: 20px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden;
+  }
+  .confirm-animation-dialog {
+    width: min(100%, 360px) !important;
+    max-width: 360px !important;
+    max-height: min(70dvh, 420px) !important;
+    padding: 21px 19px !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    box-shadow: 0 18px 55px rgba(0,0,0,.25) !important;
+  }
+  .confirm-animation-dialog p {
+    margin-bottom: 19px !important;
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere;
+  }
+  .confirm-animation-dialog > div:last-child {
+    gap: 9px !important;
+  }
+  .confirm-animation-dialog button {
+    min-height: 42px;
+    padding: 10px 14px !important;
+    border-radius: 11px !important;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-animation-backdrop,
+  .confirm-animation-dialog,
+  .confirm-animation-backdrop.is-closing,
+  .confirm-animation-backdrop.is-closing .confirm-animation-dialog {
+    animation: none !important;
+    transition: none !important;
+  }
+}

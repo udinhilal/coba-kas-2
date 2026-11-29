@@ -288,9 +288,22 @@ export default function App({ user, onSignOut }) {
   const [notice, setNotice] = useState("");
   // Modal konfirmasi khusus aplikasi
   const [confirmDialog, setConfirmDialog] = useState(null);
-  const requestConfirmation = (message, action) => {setConfirmDialog({ message, action });};
-  const handleConfirmAction = () => {
-  const action = confirmDialog?.action;setConfirmDialog(null);if (action) action();};
+  const [confirmClosing, setConfirmClosing] = useState(false);
+  const closeConfirmDialog = (runAction = false) => {
+    if (!confirmDialog || confirmClosing) return;
+    const action = runAction ? confirmDialog.action : null;
+    setConfirmClosing(true);
+    window.setTimeout(() => {
+      setConfirmDialog(null);
+      setConfirmClosing(false);
+      if (action) action();
+    }, 190);
+  };
+  const requestConfirmation = (message, action) => {
+    setConfirmClosing(false);
+    setConfirmDialog({ message, action });
+  };
+  const handleConfirmAction = () => closeConfirmDialog(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const fileInput = { current: null };
@@ -3795,7 +3808,8 @@ tbody tr:hover { background: #F8FAFC !important; }
       </main>
       {confirmDialog && (
   <div
-    className="confirm-animation-backdrop"
+    className={`confirm-animation-backdrop${confirmClosing ? " is-closing" : ""}`}
+    onClick={() => closeConfirmDialog(false)}
     style={{
       position: "fixed",
       inset: 0,
@@ -3806,7 +3820,6 @@ tbody tr:hover { background: #F8FAFC !important; }
       justifyContent: "center",
       padding: "20px"
     }}
-    onClick={() => setConfirmDialog(null)}
   >
     <div
       className="confirm-animation-dialog"
@@ -3871,7 +3884,7 @@ tbody tr:hover { background: #F8FAFC !important; }
       }}>
         <button
           type="button"
-          onClick={() => setConfirmDialog(null)}
+          onClick={() => closeConfirmDialog(false)}
           style={{
             padding: "11px 18px",
             borderRadius: "9px",
