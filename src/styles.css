@@ -3176,3 +3176,83 @@ select:disabled {
     font-size: 11px;
   }
 }
+
+
+/* ==========================================================
+   ANIMASI INTERAKSI KAS WARGA
+   Transisi ringan untuk navigasi, tombol, halaman, dan popup
+   ========================================================== */
+@keyframes kw-page-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes kw-popup-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes kw-backdrop-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes kw-toast-enter {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Isi halaman baru muncul dengan fade dan sedikit gerakan ke atas */
+.content {
+  animation: kw-page-enter .28s cubic-bezier(.2,.7,.25,1) both;
+}
+
+/* Efek tekan tombol: singkat, tidak mengganggu fungsi klik */
+button, .nav-item, .mobile-floating-nav button, .icon-btn {
+  transition: transform .16s ease, box-shadow .18s ease,
+              background-color .18s ease, color .18s ease,
+              border-color .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active, .nav-item:active, .mobile-floating-nav button:active,
+.icon-btn:active {
+  transform: scale(.96);
+}
+button:focus-visible, .nav-item:focus-visible,
+.mobile-floating-nav button:focus-visible {
+  outline: 2px solid rgba(23,59,101,.42);
+  outline-offset: 3px;
+}
+
+/* Popup dan lapisan latar */
+.payment-preview-backdrop,
+.payment-detail-backdrop,
+.cashflow-detail-backdrop,
+.mobile-menu-backdrop,
+.recap-export-notice-backdrop,
+.confirm-animation-backdrop {
+  animation: kw-backdrop-enter .2s ease both;
+}
+.payment-preview-modal,
+.payment-detail-modal,
+.cashflow-detail-modal,
+.confirm-animation-dialog {
+  transform-origin: center;
+  animation: kw-popup-enter .24s cubic-bezier(.2,.75,.25,1) both;
+}
+
+/* Notifikasi/toast muncul lebih halus */
+.toast {
+  animation: kw-toast-enter .22s ease-out both;
+}
+
+/* Hindari animasi berlebihan bila pengguna mengaktifkan Reduce Motion */
+@media (prefers-reduced-motion: reduce) {
+  .content, .payment-preview-backdrop, .payment-detail-backdrop,
+  .cashflow-detail-backdrop, .mobile-menu-backdrop,
+  .recap-export-notice-backdrop, .confirm-animation-backdrop,
+  .payment-preview-modal, .payment-detail-modal,
+  .cashflow-detail-modal, .confirm-animation-dialog, .toast {
+    animation: none !important;
+  }
+  button, .nav-item, .mobile-floating-nav button, .icon-btn {
+    transition: none !important;
+  }
+}

@@ -3795,6 +3795,7 @@ tbody tr:hover { background: #F8FAFC !important; }
       </main>
       {confirmDialog && (
   <div
+    className="confirm-animation-backdrop"
     style={{
       position: "fixed",
       inset: 0,
@@ -3808,6 +3809,7 @@ tbody tr:hover { background: #F8FAFC !important; }
     onClick={() => setConfirmDialog(null)}
   >
     <div
+      className="confirm-animation-dialog"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
