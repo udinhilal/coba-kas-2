@@ -1,5 +1,6 @@
 // Pinned subject: simple RT finance app for a neighborhood treasurer. Plan: warm paper ledger meets modern utility, with terracotta as the one owned accent, a fast entry flow, and monthly recaps that make cash movement obvious.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import "./styles.css";
@@ -231,6 +232,80 @@ const exportExcel = (
   }.xlsx`
 );
 };
+// Semua dialog aplikasi dirender langsung di body agar position: fixed selalu
+// mengacu pada viewport, bukan pada area halaman yang memiliki transform/animasi.
+// Penguncian scroll memakai reference counter agar aman jika dua dialog hidup
+// bersamaan atau React StrictMode menjalankan siklus effect lebih dari sekali.
+let activeModalPortalCount = 0;
+let modalScrollSnapshot = null;
+
+function acquireModalViewportLock() {
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    return () => {};
+  }
+
+  if (activeModalPortalCount === 0) {
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const scrollbarWidth = Math.max(0, window.innerWidth - html.clientWidth);
+
+    modalScrollSnapshot = {
+      scrollY,
+      body: {
+        position: body.style.position,
+        top: body.style.top,
+        left: body.style.left,
+        right: body.style.right,
+        width: body.style.width,
+        overflow: body.style.overflow,
+        overscrollBehavior: body.style.overscrollBehavior,
+      },
+      htmlOverflow: html.style.overflow,
+    };
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = `${scrollbarWidth}px`;
+    body.style.width = "auto";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    html.style.overflow = "hidden";
+  }
+
+  activeModalPortalCount += 1;
+  let released = false;
+
+  return () => {
+    if (released) return;
+    released = true;
+    activeModalPortalCount = Math.max(0, activeModalPortalCount - 1);
+
+    if (activeModalPortalCount === 0 && modalScrollSnapshot) {
+      const body = document.body;
+      const html = document.documentElement;
+      const snapshot = modalScrollSnapshot;
+
+      body.style.position = snapshot.body.position;
+      body.style.top = snapshot.body.top;
+      body.style.left = snapshot.body.left;
+      body.style.right = snapshot.body.right;
+      body.style.width = snapshot.body.width;
+      body.style.overflow = snapshot.body.overflow;
+      body.style.overscrollBehavior = snapshot.body.overscrollBehavior;
+      html.style.overflow = snapshot.htmlOverflow;
+      modalScrollSnapshot = null;
+      window.scrollTo(0, snapshot.scrollY);
+    }
+  };
+}
+
+function ModalPortal({ children }) {
+  useEffect(() => acquireModalViewportLock(), []);
+  return createPortal(children, document.body);
+}
+
 export default function App({ user, onSignOut }) {
 
   // Mengambil nama pengguna dari akun yang sedang login
@@ -390,9 +465,15 @@ export default function App({ user, onSignOut }) {
     setNotice("Backup data berhasil diunduh"); setTimeout(() => setNotice(""), 2200);
   };
   const resetData = () => {
-    if (!window.confirm("Kosongkan semua data kas, warga, transaksi, dan riwayat? Data dummy akan dihapus.")) return;
-    setResidents([]); setEntries([]); setCashOut([]); setOtherIncome([]); setOpeningBalance(0); setManualAdjustment(0); setBalanceHistory([]);
-    setNotice("Semua data berhasil dikosongkan"); setTimeout(() => setNotice(""), 2600);
+    requestConfirmation(
+      "Kosongkan semua data kas, warga, transaksi, dan riwayat? Data dummy akan dihapus.",
+      () => {
+        setResidents([]); setEntries([]); setCashOut([]); setOtherIncome([]);
+        setOpeningBalance(0); setManualAdjustment(0); setBalanceHistory([]);
+        setNotice("Semua data berhasil dikosongkan");
+        setTimeout(() => setNotice(""), 2600);
+      }
+    );
   };
   const restoreData = (event) => {
     const file = event.target.files?.[0]; if (!file) return;
@@ -3114,7 +3195,7 @@ tbody tr:hover { background: #F8FAFC !important; }
 /* Dialog ekspor JPG HD: gaya dialog aplikasi, bukan dialog alamat situs. */
 .recap-export-notice-backdrop {
   z-index: 100120 !important;
-  padding: 18px !important;
+  padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)) !important;
   background: rgba(10, 27, 46, .62) !important;
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -3122,7 +3203,10 @@ tbody tr:hover { background: #F8FAFC !important; }
 .recap-export-notice {
   width: min(100%, 410px) !important;
   padding: 0 22px 22px !important;
-  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
   border: 1px solid #DCE5EF !important;
   border-radius: 20px !important;
   background: #FFFFFF !important;
@@ -3165,6 +3249,9 @@ tbody tr:hover { background: #F8FAFC !important; }
   font-weight: 700 !important;
 }
 @media screen and (max-width: 760px) {
+  .recap-export-notice-backdrop {
+    padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)) !important;
+  }
   .recap-page .recap-banner {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
@@ -3807,6 +3894,7 @@ tbody tr:hover { background: #F8FAFC !important; }
         {active === "residents" && !settingsOpen && <Residents {...{ residents, residentName, setResidentName, residentBlock, setResidentBlock, residentSubBlock, setResidentSubBlock, addResident, editingResident, setEditingResident, startEditResident, deleteResident, residentSearch, setResidentSearch, residentFilter, setResidentFilter, residentSubFilter, setResidentSubFilter, communityIdentityLine, communityLocationLine }} />}
       </main>
       {confirmDialog && (
+  <ModalPortal>
   <div
     className={`confirm-animation-backdrop${confirmClosing ? " is-closing" : ""}`}
     onClick={() => closeConfirmDialog(false)}
@@ -3916,6 +4004,7 @@ tbody tr:hover { background: #F8FAFC !important; }
       </div>
     </div>
   </div>
+  </ModalPortal>
 )}
     </div>
   );
@@ -4820,6 +4909,7 @@ function InputView({ block, setBlock, autoSubBlock, paymentSubBlock, setPaymentS
 
 {/* POPUP KONFIRMASI PEMBAYARAN */}
 {previewOpen && (
+  <ModalPortal>
   <div className="payment-preview-backdrop">
     <div
       className="payment-preview-modal"
@@ -4912,6 +5002,7 @@ function InputView({ block, setBlock, autoSubBlock, paymentSubBlock, setPaymentS
       </div>
     </div>
   </div>
+  </ModalPortal>
 )}
 
 <div className="tip">
@@ -5330,6 +5421,7 @@ function Cashflow({
       </section>
 
       {selectedExpense && (
+        <ModalPortal>
         <div className="cashflow-detail-backdrop" onClick={() => setSelectedExpense(null)}>
           <section className="cashflow-detail-modal" role="dialog" aria-modal="true" aria-labelledby="cashflow-expense-detail-title" onClick={(event) => event.stopPropagation()}>
             <div className="cashflow-detail-heading">
@@ -5356,9 +5448,11 @@ function Cashflow({
             </div>
           </section>
         </div>
+        </ModalPortal>
       )}
 
       {selectedOtherIncome && (
+        <ModalPortal>
         <div className="cashflow-detail-backdrop" onClick={() => setSelectedOtherIncome(null)}>
           <section className="cashflow-detail-modal" role="dialog" aria-modal="true" aria-labelledby="cashflow-income-detail-title" onClick={(event) => event.stopPropagation()}>
             <div className="cashflow-detail-heading">
@@ -5385,6 +5479,7 @@ function Cashflow({
             </div>
           </section>
         </div>
+        </ModalPortal>
       )}
     </section>
   );
@@ -6230,6 +6325,7 @@ return <section className="content recap-page"><div className="recap-banner"><di
   </tr>
 )}</tbody></table></div>
 {exportNotice && (
+  <ModalPortal>
   <div className="recap-export-notice-backdrop" onMouseDown={(event) => {
     if (event.target === event.currentTarget) setExportNotice(null);
   }}>
@@ -6243,6 +6339,7 @@ return <section className="content recap-page"><div className="recap-banner"><di
       <button type="button" className="primary-btn" onClick={() => setExportNotice(null)}>Mengerti</button>
     </section>
   </div>
+  </ModalPortal>
 )}
 {selectedRecapPayment && (() => {
   const payment = selectedRecapPayment;
@@ -6252,7 +6349,8 @@ return <section className="content recap-page"><div className="recap-banner"><di
     (payment.residentId != null && String(r.id) === String(payment.residentId)) ||
     (r.block === payment.block && r.subBlock === payment.subBlock)
   )?.name || "Nama belum diisi";
-  return <div className="payment-detail-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedRecapPayment(null); }}>
+  return <ModalPortal>
+    <div className="payment-detail-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedRecapPayment(null); }}>
     <section className="payment-detail-modal recap-payment-modal" role="dialog" aria-modal="true" aria-labelledby="recap-payment-title">
       <button type="button" className="payment-detail-close" aria-label="Tutup" onClick={() => setSelectedRecapPayment(null)}><X size={19}/></button>
       <span className="eyebrow">Rekap bulanan · Per warga</span>
@@ -6322,7 +6420,8 @@ return <section className="content recap-page"><div className="recap-banner"><di
 
 </div>
     </section>
-  </div>;
+    </div>
+  </ModalPortal>;
 })()}
 </section>; }
 function Residents({ residents, residentName, setResidentName, residentBlock, setResidentBlock, residentSubBlock, setResidentSubBlock, addResident, editingResident, setEditingResident, startEditResident, deleteResident, residentSearch, setResidentSearch, residentFilter, setResidentFilter, residentSubFilter, setResidentSubFilter, communityIdentityLine = "RT 26 / RW 04", communityLocationLine = "" }) { const blocks = [...new Set(residents.map((r) => r.block).filter(Boolean))].sort(); const subBlocks = [...new Set(residents.map((r) => r.subBlock).filter(Boolean))].sort(); const query = residentSearch.trim().toLocaleLowerCase("id-ID"); const filteredResidents = residents.filter((r) => (residentFilter === "Semua blok" || r.block.toLocaleLowerCase("id-ID") === residentFilter.toLocaleLowerCase("id-ID")) && (residentSubFilter === "Semua sub blok" || (r.subBlock || "").toLocaleLowerCase("id-ID") === residentSubFilter.toLocaleLowerCase("id-ID")) && (r.name || "").toLocaleLowerCase("id-ID").includes(query)); return <section className="content narrow"><div className="resident-print-title">Daftar warga · {communityIdentityLine}{communityLocationLine ? ` · ${communityLocationLine}` : ""}</div><div className="section-head"><div><span className="eyebrow">Buku warga</span><h2>Daftar nama warga</h2><p className="subcopy">Kelola data yang muncul di menu input pembayaran.</p></div></div><form className="add-resident" onSubmit={addResident} noValidate><input placeholder="Nama lengkap warga" value={residentName} onChange={e => setResidentName(e.target.value)} /><input className="compact-field" value={residentBlock} onChange={e => setResidentBlock(e.target.value)} placeholder="Blok, contoh A" /><input className="compact-field" value={residentSubBlock} onChange={e => setResidentSubBlock(e.target.value)} placeholder="Sub blok, contoh A.01" /><button className="primary-btn" type="submit"><Plus size={18} /> {editingResident ? "Simpan perubahan" : "Tambah warga"}</button>{editingResident && <button className="cancel-btn" type="button" onClick={() => { setEditingResident(null); setResidentName(""); }}><X size={16} /> Batal</button>}</form><div className="resident-toolbar"><div className="search resident-search"><Search size={16} /><input placeholder="Cari nama warga..." value={residentSearch} onChange={e => setResidentSearch(e.target.value)} /></div><ThemedDropdown className="resident-filter resident-block-filter" value={residentFilter} onChange={(nextValue) => { setResidentFilter(nextValue); setResidentSubFilter("Semua sub blok"); }} ariaLabel="Filter berdasarkan blok" options={[{value:"Semua blok",label:"Semua blok"}, ...blocks.map(b=>({value:b,label:`Blok ${b}`}))]} /><ThemedDropdown className="resident-filter resident-subblock-filter" value={residentSubFilter} onChange={setResidentSubFilter} ariaLabel="Filter berdasarkan sub blok" options={[{value:"Semua sub blok",label:"Semua sub blok"}, ...subBlocks.filter(sb => residentFilter === "Semua blok" || sb.startsWith(residentFilter)).map(sb=>({value:sb,label:sb}))]} /><button type="button" className="print-btn" onClick={() => window.print()}><FileText size={15} /> Cetak daftar</button><span className="result-count">{filteredResidents.length} warga</span></div><div className="resident-grid">{filteredResidents.map(r => <div className="resident-card" key={r.id}><span className="resident-avatar">{r.name.split(" ").map(n => n[0]).join("").slice(0, 2)}</span><div><b>{r.name}</b><small>Blok {r.block} · Sub blok {r.subBlock || `${r.block}1`} · Rumah {r.house}</small></div><div className="resident-actions"><button className="icon-btn edit" title="Edit warga" onClick={() => startEditResident(r)}><Pencil size={15} /></button><button className="icon-btn delete" title="Hapus warga" onClick={() => deleteResident(r.id)}><Trash2 size={15} /></button></div></div>)}{filteredResidents.length === 0 && <div className="empty-residents">Tidak ada warga yang cocok.</div>}</div></section>; }
