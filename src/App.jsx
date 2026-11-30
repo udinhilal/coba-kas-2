@@ -1509,36 +1509,7 @@ tbody tr:hover { background: #F8FAFC !important; }
         }
 
 
-        /* Navigasi mobile melayang */
-        .mobile-floating-nav { display: none; }
-        @media screen and (max-width: 800px) {
-          .app-shell { padding-bottom: 104px !important; }
-          .mobile-floating-nav {
-            display: flex !important; position: fixed !important;
-            left: 12px !important; right: 12px !important;
-            bottom: max(12px, env(safe-area-inset-bottom)) !important;
-            z-index: 1200 !important; min-height: 66px;
-            align-items: center; justify-content: space-around; gap: 3px;
-            padding: 7px 6px; border: 1px solid rgba(220,229,239,.95);
-            border-radius: 20px; background: rgba(255,255,255,.96);
-            box-shadow: 0 10px 32px rgba(16,42,67,.18);
-            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-          }
-          .mobile-floating-nav button {
-            appearance: none; border: 0; background: transparent; color: #64748B;
-            display: flex; flex: 1 1 0; min-width: 0; min-height: 50px;
-            flex-direction: column; align-items: center; justify-content: center;
-            gap: 4px; padding: 4px 2px; border-radius: 13px;
-            font: 600 10px/1.1 'Inter', sans-serif; cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-          }
-          .mobile-floating-nav button svg { flex: 0 0 auto; }
-          .mobile-floating-nav button.active { color: #173B65; background: #EAF2FC; }
-          .mobile-floating-nav button.active svg { stroke-width: 2.5; }
-          .main { padding-bottom: 24px !important; }
-          .connection-status { bottom: 91px !important; right: 14px !important; max-width: calc(100% - 28px); }
-        }
-        @media print { .mobile-floating-nav { display: none !important; } .app-shell { padding-bottom: 0 !important; } }
+        /* Navbar mobile memiliki satu sumber aturan di src/styles.css. */
 
         /* Pintasan halaman tambahan di beranda */
         .home-shortcuts { margin: 22px 0 26px; }
@@ -1587,7 +1558,6 @@ tbody tr:hover { background: #F8FAFC !important; }
           .stat-grid { gap:9px !important; }
           .stat-card { padding:12px !important; }
           .stat-card strong { font-size:17px !important; }
-          .mobile-floating-nav button { flex:1 1 0; }
         }
           .recap-income-details { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 7px 0 10px; }
           .recap-income-details span { color: #64748B; font-size: 10px; line-height: 1.5; }
@@ -3602,67 +3572,7 @@ tbody tr:hover { background: #F8FAFC !important; }
           .app-shell {
             padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
           }
-          .mobile-floating-nav {
-            display: flex !important;
-            position: fixed !important;
-            left: 0 !important;
-            right: 0 !important;
-            bottom: 0 !important;
-            width: 100% !important;
-            height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
-            min-height: 68px !important;
-            z-index: 1200 !important;
-            align-items: center !important;
-            justify-content: space-around !important;
-            gap: 3px !important;
-            padding: 6px 7px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-            border: 0 !important;
-            border-top: 1px solid rgba(219,234,254,.30) !important;
-            border-radius: 0 !important;
-            background-color: #174B7A !important;
-            background-image: linear-gradient( 116deg, #123B63 0%, #1C5689 48%, #347FB9 100% ) !important;
-            box-shadow: 0 -5px 18px rgba(0,0,0,.20) !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-          }
-          /* Navbar senada dengan apphead */
-.mobile-floating-nav {
-  background-color: #174B7A !important;
-  background-image: linear-gradient(
-    116deg,
-    #123B63 0%,
-    #1C5689 48%,
-    #347FB9 100%
-  ) !important;
-
-  border-top: 1px solid rgba(219,234,254,.30) !important;
-
-  box-shadow:
-    0 -5px 18px rgba(0,0,0,.20) !important;
-}
-
-/* Ikon dan tulisan menu */
-.mobile-floating-nav button {
-  color: #DCEBFA !important;
-  background: transparent !important;
-}
-
-/* Ikon menu */
-.mobile-floating-nav button svg {
-  color: #DCEBFA !important;
-}
-
-/* Menu aktif */
-.mobile-floating-nav button.active {
-  color: #FFFFFF !important;
-  background: rgba(255,255,255,.16) !important;
-  border-color: rgba(255,255,255,.18) !important;
-}
-
-.mobile-floating-nav button.active svg {
-  color: #FFFFFF !important;
-  stroke-width: 2.5;
-}
+          /* Gaya dan animasi navbar mobile dikelola terpusat di src/styles.css. */
           .main {
             padding-bottom: 20px !important;
           }
@@ -3706,20 +3616,6 @@ tbody tr:hover { background: #F8FAFC !important; }
             line-height: 1.22 !important;
             margin-top: 5px !important;
             text-shadow: 0 2px 5px rgba(4,22,40,.36) !important;
-          }
-        }
-        @media screen and (max-width: 360px) {
-          .mobile-floating-nav {
-            padding-left: 4px !important;
-            padding-right: 4px !important;
-          }
-          .mobile-floating-nav button {
-            gap: 3px !important;
-            font-size: 9px !important;
-          }
-          .mobile-floating-nav button svg {
-            width: 18px;
-            height: 18px;
           }
         }
         @media print {
@@ -3777,7 +3673,12 @@ tbody tr:hover { background: #F8FAFC !important; }
   Keluar
 </button></div></div>
       </aside>
-      <nav className="mobile-floating-nav" aria-label="Navigasi utama mobile">
+      <nav
+        className="mobile-floating-nav"
+        aria-label="Navigasi utama mobile"
+        data-active-index={["overview", "input", "cashflow", "report", "residents"].indexOf(active)}
+      >
+        <span className="mobile-nav-indicator" aria-hidden="true" />
         <button type="button" className={active === "overview" ? "active" : ""} onClick={() => { setActive("overview"); setSettingsOpen(false); setMobileMenuOpen(false); }}>
           <Home size={20} /><span>Beranda</span>
         </button>
