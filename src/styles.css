@@ -3511,11 +3511,65 @@ button:focus-visible, .nav-item:focus-visible,
     font-weight: 700;
   }
 
+  /* Sorot cahaya lembut dari garis indikator ke ikon aktif. */
+  .mobile-floating-nav > button.active::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -5px;
+    left: 50%;
+    width: 72px;
+    height: 57px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(191, 219, 254, .34) 0%,
+      rgba(125, 211, 252, .19) 42%,
+      rgba(96, 165, 250, .04) 78%,
+      transparent 100%
+    );
+    clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+    filter: blur(6px);
+    opacity: .95;
+    animation: nav-icon-spotlight 2.8s ease-in-out infinite;
+  }
+
+  .mobile-floating-nav > button.active svg,
+  .mobile-floating-nav > button.active span {
+    position: relative;
+    z-index: 1;
+  }
+
   .mobile-floating-nav > button.active svg {
     color: #FFFFFF !important;
     stroke-width: 2.5;
-    transform: translateY(-1px) scale(1.10);
-    filter: drop-shadow(0 0 6px rgba(191, 219, 254, .62));
+    transform: translateY(-2px) scale(1.12);
+    filter:
+      drop-shadow(0 0 4px rgba(255, 255, 255, .88))
+      drop-shadow(0 0 9px rgba(125, 211, 252, .92))
+      drop-shadow(0 0 16px rgba(96, 165, 250, .68));
+    animation: nav-icon-glow 2.8s ease-in-out infinite;
+  }
+
+  @keyframes nav-icon-spotlight {
+    0%, 100% { opacity: .72; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes nav-icon-glow {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 3px rgba(255, 255, 255, .72))
+        drop-shadow(0 0 7px rgba(125, 211, 252, .78))
+        drop-shadow(0 0 13px rgba(96, 165, 250, .52));
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 5px rgba(255, 255, 255, 1))
+        drop-shadow(0 0 11px rgba(125, 211, 252, 1))
+        drop-shadow(0 0 19px rgba(96, 165, 250, .82));
+    }
   }
 
   .mobile-floating-nav > button:active {
@@ -3547,6 +3601,10 @@ button:focus-visible, .nav-item:focus-visible,
   .mobile-floating-nav > button,
   .mobile-floating-nav > button svg {
     transition: none !important;
+    animation: none !important;
+  }
+  .mobile-floating-nav > button.active::before {
+    animation: none !important;
   }
 }
 
