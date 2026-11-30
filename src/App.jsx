@@ -941,7 +941,8 @@ const record = {
 /* Cetak/PDF: A4 Portrait, ringkas, elegan */
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  /* Margin luar dikelola sebagai padding internal di .app-shell agar tetap putih. */
+  margin: 0;
 }
 
 @media print {
@@ -3624,7 +3625,7 @@ tbody tr:hover { background: #F8FAFC !important; }
           .app-shell { padding-bottom: 0 !important; }
         }
         
-/* HILANGKAN LATAR ABU-ABU DI LUAR LAPORAN PDF */
+/* PDF: seluruh kertas putih, margin laporan tetap 10 mm di dalam halaman. */
 @media print {
   html,
   body,
@@ -3636,10 +3637,38 @@ tbody tr:hover { background: #F8FAFC !important; }
     background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     background-image: none !important;
-
     border: 0 !important;
     outline: 0 !important;
     box-shadow: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /*
+   * @page kini tanpa margin luar. Jarak 10 mm dipindahkan ke dalam
+   * .app-shell agar area margin kertas ikut putih, tanpa mengubah
+   * posisi/ukuran isi laporan. box-decoration-break: clone menjaga
+   * padding atas-bawah pada setiap halaman jika laporan lebih dari 1 halaman.
+   */
+  .app-shell {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+    box-sizing: border-box !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    -webkit-box-decoration-break: clone !important;
+    box-decoration-break: clone !important;
   }
 }
   `}</style>
