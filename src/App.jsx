@@ -3797,6 +3797,42 @@ tbody tr:hover { background: #F8FAFC !important; }
             padding-right: 58px !important;
           }
         }
+
+        /* FINAL MOBILE WIDTH FIX: fill the available app content width */
+        .topbar.apphead {
+          box-sizing: border-box !important;
+          display: flex !important;
+          width: 100% !important;
+          max-width: none !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+          transform: none !important;
+        }
+        @media (max-width: 800px) {
+          .topbar.apphead {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 0 15px 0 !important;
+            padding: 12px 72px 12px 22px !important;
+          }
+          .topbar.apphead .apphead-copy {
+            margin: 0 !important;
+            transform: none !important;
+          }
+          .topbar.apphead .apphead-logout {
+            right: 20px !important;
+          }
+        }
+        @media (max-width: 380px) {
+          .topbar.apphead {
+            padding-left: 18px !important;
+            padding-right: 66px !important;
+          }
+          .topbar.apphead .apphead-logout {
+            right: 17px !important;
+          }
+        }
+
   `}</style>
       {mobileMenuOpen && (
   <button
