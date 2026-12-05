@@ -3733,35 +3733,37 @@ tbody tr:hover { background: #F8FAFC !important; }
           .hero-card { border-radius:20px !important; }
           .stat-card,.table-card,.form-card,.public-kpi,.public-breakdown,.report-paper { border-radius:15px !important; }
         }
-        /* Header beranda — layout dua zona: teks kiri, ilustrasi kanan, logout terpisah */
-        .topbar.apphead { position:relative !important; isolation:isolate !important; overflow:hidden !important; display:flex !important; align-items:center !important; min-height:122px !important; padding:14px 76px 14px 20px !important; }
+        /* Premium Blue Geometric AppHeader — compact, readable, and edge-safe */
+        .topbar.apphead { position:relative !important; isolation:isolate !important; overflow:hidden !important; display:flex !important; align-items:center !important; min-height:112px !important; padding:14px 82px 14px 20px !important; border:1px solid rgba(125,211,252,.38) !important; border-radius:22px !important; background:linear-gradient(112deg,#063B78 0%,#075DB4 48%,#0B8BD2 100%) !important; box-shadow:0 12px 28px rgba(5,67,132,.22),inset 0 1px 0 rgba(255,255,255,.18) !important; }
+        .topbar.apphead::before { content:"" !important; position:absolute !important; z-index:0 !important; inset:0 !important; width:auto !important; height:auto !important; border-radius:inherit !important; background:radial-gradient(ellipse at 82% 18%,rgba(125,226,255,.27),transparent 38%),linear-gradient(132deg,transparent 0 42%,rgba(147,220,255,.12) 42.2%,transparent 42.8% 63%,rgba(255,255,255,.07) 63.2%,transparent 64%) !important; pointer-events:none !important; }
+        .topbar.apphead::after { content:"" !important; position:absolute !important; z-index:0 !important; width:190px !important; height:190px !important; right:16% !important; top:-138px !important; border:1px solid rgba(190,237,255,.25) !important; border-radius:38px !important; transform:rotate(35deg) !important; box-shadow:0 0 0 22px rgba(190,237,255,.035),0 0 0 48px rgba(190,237,255,.025) !important; pointer-events:none !important; }
         .topbar.apphead .apphead-copy { position:relative !important; z-index:3 !important; width:61% !important; max-width:61% !important; min-width:0 !important; padding:0 !important; }
-        .topbar.apphead .apphead-copy .eyebrow { display:block !important; width:100% !important; margin:0 0 5px !important; color:#5D7DA4 !important; font-size:clamp(9px,1.05vw,11px) !important; line-height:1.25 !important; letter-spacing:.075em !important; font-weight:800 !important; white-space:nowrap !important; }
-        .topbar.apphead .apphead-copy h1 { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:2px !important; margin:0 !important; max-width:100% !important; font-size:clamp(19px,2.5vw,26px) !important; line-height:1.08 !important; overflow-wrap:normal !important; }
-        .apphead-greeting { display:block !important; font-size:.76em !important; font-weight:750 !important; letter-spacing:-.025em !important; }
-        .apphead-username { display:block !important; max-width:100% !important; font-size:1em !important; font-weight:900 !important; line-height:1.08 !important; overflow-wrap:anywhere !important; }
-        .apphead-landscape { position:absolute !important; z-index:2 !important; right:57px !important; bottom:0 !important; width:35% !important; max-width:350px !important; height:76% !important; pointer-events:none !important; opacity:.82 !important; }
+        .topbar.apphead .apphead-copy .eyebrow { display:block !important; width:100% !important; margin:0 0 5px !important; color:#C5E8FF !important; font-size:clamp(9px,1.05vw,11px) !important; line-height:1.25 !important; letter-spacing:.075em !important; font-weight:800 !important; white-space:nowrap !important; text-shadow:0 1px 5px rgba(0,25,66,.22) !important; }
+        .topbar.apphead .apphead-copy h1 { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:2px !important; margin:0 !important; max-width:100% !important; color:#FFFFFF !important; font-size:clamp(19px,2.5vw,26px) !important; line-height:1.08 !important; overflow-wrap:normal !important; text-shadow:0 2px 10px rgba(0,30,75,.2) !important; }
+        .apphead-greeting { display:block !important; color:#EAF7FF !important; font-size:.76em !important; font-weight:700 !important; letter-spacing:-.025em !important; }
+        .apphead-username { display:block !important; max-width:100% !important; color:#FFFFFF !important; font-size:1em !important; font-weight:900 !important; line-height:1.08 !important; overflow-wrap:anywhere !important; }
+        .apphead-landscape { position:absolute !important; z-index:2 !important; right:67px !important; bottom:0 !important; width:35% !important; max-width:350px !important; height:76% !important; pointer-events:none !important; opacity:.96 !important; filter:drop-shadow(0 2px 5px rgba(0,35,85,.14)) !important; }
         .apphead-landscape svg { display:block !important; width:100% !important; height:100% !important; }
-        .apphead-logout { position:absolute !important; z-index:5 !important; top:11px !important; right:12px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; width:38px !important; height:38px !important; border:1px solid #FECACA !important; border-radius:15px !important; color:#DC2626 !important; background:rgba(255,255,255,.97) !important; box-shadow:0 6px 17px rgba(185,28,28,.12) !important; cursor:pointer !important; transition:transform .18s ease,background .18s ease,box-shadow .18s ease !important; }
-        .apphead-logout:hover { background:#FFF1F2 !important; transform:translateY(-1px); box-shadow:0 8px 18px rgba(185,28,28,.15) !important; }
+        .apphead-logout { position:absolute !important; z-index:5 !important; top:12px !important; right:18px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; width:39px !important; height:39px !important; border:1px solid rgba(254,202,202,.95) !important; border-radius:14px !important; color:#DC2626 !important; background:rgba(255,255,255,.98) !important; box-shadow:0 6px 17px rgba(0,28,75,.22) !important; cursor:pointer !important; transition:transform .18s ease,background .18s ease,box-shadow .18s ease !important; }
+        .apphead-logout:hover { background:#FFF1F2 !important; transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,28,75,.25) !important; }
         .apphead-logout:active { transform:scale(.94); }
         @media(max-width:800px) {
-          .topbar.apphead { min-height:108px !important; padding:11px 58px 11px 17px !important; margin-top:-20px !important; margin-bottom:13px !important; border-radius:0 0 18px 18px !important; }
-          /* Pada HP navigasi bawah menggantikan tombol hamburger di header. */
+          .topbar.apphead { min-height:108px !important; padding:11px 78px 11px 17px !important; margin-top:-20px !important; margin-bottom:13px !important; border-radius:0 0 20px 20px !important; }
           .topbar.apphead .mobile-menu-toggle { display:none !important; }
           .topbar.apphead .apphead-copy { width:62% !important; max-width:62% !important; }
           .topbar.apphead .apphead-copy .eyebrow { font-size:9px !important; margin-bottom:5px !important; letter-spacing:.045em !important; }
           .topbar.apphead .apphead-copy h1 { font-size:clamp(18px,5vw,21px) !important; line-height:1.08 !important; }
           .apphead-greeting { font-size:.75em !important; }
-          .apphead-landscape { right:52px !important; width:35% !important; height:76% !important; opacity:.72 !important; }
-          .apphead-logout { top:10px !important; right:10px !important; width:36px !important; height:36px !important; border-radius:12px !important; }
+          .apphead-landscape { right:65px !important; width:35% !important; height:76% !important; opacity:.92 !important; }
+          .apphead-logout { top:10px !important; right:17px !important; width:37px !important; height:37px !important; border-radius:13px !important; }
         }
         @media(max-width:380px) {
-          .topbar.apphead { min-height:102px !important; padding-left:15px !important; padding-right:54px !important; }
+          .topbar.apphead { min-height:102px !important; padding-left:15px !important; padding-right:76px !important; }
           .topbar.apphead .apphead-copy { width:64% !important; max-width:64% !important; }
           .topbar.apphead .apphead-copy .eyebrow { font-size:8px !important; letter-spacing:.025em !important; }
           .topbar.apphead .apphead-copy h1 { font-size:18px !important; }
-          .apphead-landscape { right:48px !important; width:34% !important; height:72% !important; opacity:.62 !important; }
+          .apphead-landscape { right:61px !important; width:34% !important; height:72% !important; opacity:.88 !important; }
+          .apphead-logout { right:15px !important; }
         }
         @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item,.apphead-logout { transition:none !important; } }
   `}</style>
@@ -3852,19 +3854,19 @@ tbody tr:hover { background: #F8FAFC !important; }
 
   <div className="apphead-landscape" aria-hidden="true">
     <svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax meet">
-      <path d="M0 112 Q48 82 96 106 T190 101 T280 89 T360 94 V150 H0Z" fill="#B9E3FF" opacity=".82"/>
-      <path d="M0 127 Q58 99 118 119 T238 112 T360 108 V150 H0Z" fill="#83C8F2" opacity=".72"/>
-      <g fill="#55A8D9" opacity=".82">
+      <path d="M0 112 Q48 82 96 106 T190 101 T280 89 T360 94 V150 H0Z" fill="#BDEBFF" opacity=".48"/>
+      <path d="M0 127 Q58 99 118 119 T238 112 T360 108 V150 H0Z" fill="#70D8FF" opacity=".36"/>
+      <g fill="#9CEBFF" opacity=".92">
         <path d="M34 104V70h8v34zM22 78q16-28 32 0-2 19-16 19T22 78zM62 108V82h6v26zM53 88q12-22 24 0-2 15-12 15T53 88z"/>
         <path d="M290 108V68h9v40zM275 79q19-34 38 0-3 22-19 22t-19-22zM326 108V83h6v25zM317 88q12-22 24 0-2 15-12 15t-12-15z"/>
       </g>
-      <g fill="#FDFEFF" stroke="#78B5E2" strokeWidth="2.4">
+      <g fill="#EAF8FF" stroke="#A9E4FF" strokeWidth="2.4">
         <path d="M105 119V73l42-29 43 29v46z"/><path d="M96 76l51-37 52 37" fill="none" strokeWidth="5.5" strokeLinecap="round"/>
-        <path d="M119 83h16v17h-16zM157 83h16v17h-16zM139 103h18v16h-18z" fill="#A7D8F6" stroke="none"/>
+        <path d="M119 83h16v17h-16zM157 83h16v17h-16zM139 103h18v16h-18z" fill="#7BCBF5" stroke="none"/>
         <path d="M211 119V86l27-20 29 20v33z"/><path d="M203 88l35-27 37 27" fill="none" strokeWidth="4.5" strokeLinecap="round"/>
-        <path d="M220 93h12v13h-12zM243 93h12v13h-12z" fill="#A7D8F6" stroke="none"/>
+        <path d="M220 93h12v13h-12zM243 93h12v13h-12z" fill="#7BCBF5" stroke="none"/>
       </g>
-      <g fill="#4D9DCE" opacity=".65"><circle cx="82" cy="92" r="10"/><circle cx="91" cy="82" r="12"/><circle cx="283" cy="84" r="12"/><circle cx="295" cy="96" r="10"/></g>
+      <g fill="#69D9FF" opacity=".78"><circle cx="82" cy="92" r="10"/><circle cx="91" cy="82" r="12"/><circle cx="283" cy="84" r="12"/><circle cx="295" cy="96" r="10"/></g>
     </svg>
   </div>
   <button type="button" className="apphead-logout" aria-label="Keluar dari aplikasi" title="Keluar" onClick={() => requestConfirmation("Apakah Anda yakin ingin keluar dari aplikasi?", () => onSignOut?.())}>
