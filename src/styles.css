@@ -3801,3 +3801,28 @@ button:focus-visible, .nav-item:focus-visible,
   .apphead .apphead-logout { top: 10px; right: 10px; width: 35px; height: 35px; border-radius: 11px; }
   .apphead .apphead-logout svg { width: 17px; height: 17px; }
 }
+
+
+/* AppHeader final proportional layout — synchronized with App.jsx */
+@media (min-width: 801px) {
+  .topbar.apphead { min-height:108px !important; height:108px !important; padding:13px 70px 13px 22px !important; }
+  .topbar.apphead .apphead-copy { width:59% !important; max-width:59% !important; }
+  .topbar.apphead .apphead-landscape { right:62px !important; width:33% !important; height:72% !important; }
+  .topbar.apphead .apphead-logout { top:13px !important; right:15px !important; width:38px !important; height:38px !important; }
+}
+@media (max-width:800px) {
+  .topbar.apphead { min-height:104px !important; height:104px !important; padding:11px 66px 11px 17px !important; }
+  .topbar.apphead .apphead-copy { flex-basis:58% !important; width:58% !important; max-width:58% !important; }
+  .topbar.apphead .apphead-copy .eyebrow { font-size:8.5px !important; margin-bottom:5px !important; letter-spacing:.04em !important; }
+  .topbar.apphead .apphead-copy h1 { font-size:clamp(18px,4.9vw,21px) !important; line-height:1.08 !important; }
+  .topbar.apphead .apphead-landscape { right:57px !important; width:34% !important; height:70% !important; }
+  .topbar.apphead .apphead-logout { top:11px !important; right:13px !important; width:37px !important; height:37px !important; }
+}
+@media (max-width:380px) {
+  .topbar.apphead { min-height:98px !important; height:98px !important; padding-left:14px !important; padding-right:62px !important; }
+  .topbar.apphead .apphead-copy { flex-basis:59% !important; width:59% !important; max-width:59% !important; }
+  .topbar.apphead .apphead-copy .eyebrow { font-size:8px !important; letter-spacing:.02em !important; }
+  .topbar.apphead .apphead-copy h1 { font-size:18px !important; }
+  .topbar.apphead .apphead-landscape { right:53px !important; width:33% !important; height:68% !important; }
+  .topbar.apphead .apphead-logout { right:11px !important; }
+}

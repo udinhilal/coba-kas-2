@@ -3733,37 +3733,36 @@ tbody tr:hover { background: #F8FAFC !important; }
           .hero-card { border-radius:20px !important; }
           .stat-card,.table-card,.form-card,.public-kpi,.public-breakdown,.report-paper { border-radius:15px !important; }
         }
-        /* Premium Blue Geometric AppHeader — compact, readable, and edge-safe */
-        .topbar.apphead { position:relative !important; isolation:isolate !important; overflow:hidden !important; display:flex !important; align-items:center !important; min-height:112px !important; padding:14px 82px 14px 20px !important; border:1px solid rgba(125,211,252,.38) !important; border-radius:22px !important; background:linear-gradient(112deg,#063B78 0%,#075DB4 48%,#0B8BD2 100%) !important; box-shadow:0 12px 28px rgba(5,67,132,.22),inset 0 1px 0 rgba(255,255,255,.18) !important; }
-        .topbar.apphead::before { content:"" !important; position:absolute !important; z-index:0 !important; inset:0 !important; width:auto !important; height:auto !important; border-radius:inherit !important; background:radial-gradient(ellipse at 82% 18%,rgba(125,226,255,.27),transparent 38%),linear-gradient(132deg,transparent 0 42%,rgba(147,220,255,.12) 42.2%,transparent 42.8% 63%,rgba(255,255,255,.07) 63.2%,transparent 64%) !important; pointer-events:none !important; }
-        .topbar.apphead::after { content:"" !important; position:absolute !important; z-index:0 !important; width:190px !important; height:190px !important; right:16% !important; top:-138px !important; border:1px solid rgba(190,237,255,.25) !important; border-radius:38px !important; transform:rotate(35deg) !important; box-shadow:0 0 0 22px rgba(190,237,255,.035),0 0 0 48px rgba(190,237,255,.025) !important; pointer-events:none !important; }
-        .topbar.apphead .apphead-copy { position:relative !important; z-index:3 !important; width:61% !important; max-width:61% !important; min-width:0 !important; padding:0 !important; }
-        .topbar.apphead .apphead-copy .eyebrow { display:block !important; width:100% !important; margin:0 0 5px !important; color:#C5E8FF !important; font-size:clamp(9px,1.05vw,11px) !important; line-height:1.25 !important; letter-spacing:.075em !important; font-weight:800 !important; white-space:nowrap !important; text-shadow:0 1px 5px rgba(0,25,66,.22) !important; }
-        .topbar.apphead .apphead-copy h1 { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:2px !important; margin:0 !important; max-width:100% !important; color:#FFFFFF !important; font-size:clamp(19px,2.5vw,26px) !important; line-height:1.08 !important; overflow-wrap:normal !important; text-shadow:0 2px 10px rgba(0,30,75,.2) !important; }
+        /* AppHeader refinement: clear text / illustration zones, balanced mobile proportions */
+        .topbar.apphead { position:relative !important; isolation:isolate !important; overflow:hidden !important; display:flex !important; align-items:center !important; min-height:108px !important; height:108px !important; padding:13px 70px 13px 22px !important; border:1px solid rgba(125,211,252,.42) !important; border-radius:22px !important; background:linear-gradient(112deg,#063B78 0%,#075DB4 50%,#0B8BD2 100%) !important; box-shadow:0 12px 28px rgba(5,67,132,.20),inset 0 1px 0 rgba(255,255,255,.18) !important; }
+        .topbar.apphead::before { content:"" !important; position:absolute !important; z-index:0 !important; inset:0 !important; border-radius:inherit !important; background:radial-gradient(ellipse at 84% 18%,rgba(125,226,255,.24),transparent 38%),linear-gradient(132deg,transparent 0 38%,rgba(147,220,255,.10) 38.2%,transparent 38.8% 61%,rgba(255,255,255,.06) 61.2%,transparent 62%) !important; pointer-events:none !important; }
+        .topbar.apphead::after { content:"" !important; position:absolute !important; z-index:0 !important; width:170px !important; height:170px !important; right:18% !important; top:-128px !important; border:1px solid rgba(190,237,255,.20) !important; border-radius:38px !important; transform:rotate(35deg) !important; box-shadow:0 0 0 22px rgba(190,237,255,.03),0 0 0 46px rgba(190,237,255,.02) !important; pointer-events:none !important; }
+        .topbar.apphead .apphead-copy { position:relative !important; z-index:3 !important; display:flex !important; flex:0 1 59% !important; width:59% !important; max-width:59% !important; min-width:0 !important; padding:0 !important; margin:0 !important; }
+        .topbar.apphead .apphead-copy .eyebrow { display:block !important; width:100% !important; margin:0 0 6px !important; color:#D5EEFF !important; font-size:9px !important; line-height:1.2 !important; letter-spacing:.055em !important; font-weight:800 !important; white-space:nowrap !important; text-shadow:0 1px 5px rgba(0,25,66,.22) !important; }
+        .topbar.apphead .apphead-copy h1 { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:2px !important; margin:0 !important; max-width:100% !important; color:#FFFFFF !important; font-size:clamp(19px,5vw,23px) !important; line-height:1.08 !important; font-weight:850 !important; letter-spacing:-.04em !important; overflow-wrap:anywhere !important; text-shadow:0 2px 10px rgba(0,30,75,.2) !important; }
         .apphead-greeting { display:block !important; color:#EAF7FF !important; font-size:.76em !important; font-weight:700 !important; letter-spacing:-.025em !important; }
         .apphead-username { display:block !important; max-width:100% !important; color:#FFFFFF !important; font-size:1em !important; font-weight:900 !important; line-height:1.08 !important; overflow-wrap:anywhere !important; }
-        .apphead-landscape { position:absolute !important; z-index:2 !important; right:67px !important; bottom:0 !important; width:35% !important; max-width:350px !important; height:76% !important; pointer-events:none !important; opacity:.96 !important; filter:drop-shadow(0 2px 5px rgba(0,35,85,.14)) !important; }
+        .apphead-landscape { position:absolute !important; z-index:2 !important; right:62px !important; bottom:0 !important; width:33% !important; max-width:260px !important; height:72% !important; pointer-events:none !important; opacity:.92 !important; filter:drop-shadow(0 2px 5px rgba(0,35,85,.14)) !important; }
         .apphead-landscape svg { display:block !important; width:100% !important; height:100% !important; }
-        .apphead-logout { position:absolute !important; z-index:5 !important; top:12px !important; right:18px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; width:39px !important; height:39px !important; border:1px solid rgba(254,202,202,.95) !important; border-radius:14px !important; color:#DC2626 !important; background:rgba(255,255,255,.98) !important; box-shadow:0 6px 17px rgba(0,28,75,.22) !important; cursor:pointer !important; transition:transform .18s ease,background .18s ease,box-shadow .18s ease !important; }
-        .apphead-logout:hover { background:#FFF1F2 !important; transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,28,75,.25) !important; }
+        .apphead-logout { position:absolute !important; z-index:5 !important; top:13px !important; right:15px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; width:38px !important; height:38px !important; padding:0 !important; border:1px solid rgba(254,202,202,.95) !important; border-radius:13px !important; color:#DC2626 !important; background:rgba(255,255,255,.98) !important; box-shadow:0 6px 17px rgba(0,28,75,.20) !important; cursor:pointer !important; transition:transform .18s ease,background .18s ease,box-shadow .18s ease !important; }
+        .apphead-logout:hover { background:#FFF1F2 !important; transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,28,75,.23) !important; }
         .apphead-logout:active { transform:scale(.94); }
         @media(max-width:800px) {
-          .topbar.apphead { min-height:108px !important; padding:11px 78px 11px 17px !important; margin-top:-20px !important; margin-bottom:13px !important; border-radius:0 0 20px 20px !important; }
+          .topbar.apphead { min-height:104px !important; height:104px !important; padding:11px 66px 11px 17px !important; margin-top:-20px !important; margin-bottom:13px !important; border-radius:0 0 20px 20px !important; }
           .topbar.apphead .mobile-menu-toggle { display:none !important; }
-          .topbar.apphead .apphead-copy { width:62% !important; max-width:62% !important; }
-          .topbar.apphead .apphead-copy .eyebrow { font-size:9px !important; margin-bottom:5px !important; letter-spacing:.045em !important; }
-          .topbar.apphead .apphead-copy h1 { font-size:clamp(18px,5vw,21px) !important; line-height:1.08 !important; }
-          .apphead-greeting { font-size:.75em !important; }
-          .apphead-landscape { right:65px !important; width:35% !important; height:76% !important; opacity:.92 !important; }
-          .apphead-logout { top:10px !important; right:17px !important; width:37px !important; height:37px !important; border-radius:13px !important; }
+          .topbar.apphead .apphead-copy { flex-basis:58% !important; width:58% !important; max-width:58% !important; }
+          .topbar.apphead .apphead-copy .eyebrow { font-size:8.5px !important; margin-bottom:5px !important; letter-spacing:.04em !important; }
+          .topbar.apphead .apphead-copy h1 { font-size:clamp(18px,4.9vw,21px) !important; line-height:1.08 !important; }
+          .apphead-landscape { right:57px !important; width:34% !important; height:70% !important; opacity:.90 !important; }
+          .apphead-logout { top:11px !important; right:13px !important; width:37px !important; height:37px !important; border-radius:12px !important; }
         }
         @media(max-width:380px) {
-          .topbar.apphead { min-height:102px !important; padding-left:15px !important; padding-right:76px !important; }
-          .topbar.apphead .apphead-copy { width:64% !important; max-width:64% !important; }
-          .topbar.apphead .apphead-copy .eyebrow { font-size:8px !important; letter-spacing:.025em !important; }
+          .topbar.apphead { min-height:98px !important; height:98px !important; padding-left:14px !important; padding-right:62px !important; }
+          .topbar.apphead .apphead-copy { flex-basis:59% !important; width:59% !important; max-width:59% !important; }
+          .topbar.apphead .apphead-copy .eyebrow { font-size:8px !important; letter-spacing:.02em !important; }
           .topbar.apphead .apphead-copy h1 { font-size:18px !important; }
-          .apphead-landscape { right:61px !important; width:34% !important; height:72% !important; opacity:.88 !important; }
-          .apphead-logout { right:15px !important; }
+          .apphead-landscape { right:53px !important; width:33% !important; height:68% !important; }
+          .apphead-logout { right:11px !important; }
         }
         @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item,.apphead-logout { transition:none !important; } }
   `}</style>
