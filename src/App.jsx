@@ -3765,6 +3765,38 @@ tbody tr:hover { background: #F8FAFC !important; }
           .apphead-logout { right:11px !important; }
         }
         @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item,.apphead-logout { transition:none !important; } }
+
+        /* FINAL FIX: center the entire AppHeader within the viewport on every screen */
+        .topbar.apphead {
+          box-sizing: border-box !important;
+          width: calc(100% - 28px) !important;
+          max-width: 1180px !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
+        }
+        @media (max-width: 800px) {
+          .topbar.apphead {
+            width: calc(100% - 28px) !important;
+            margin-left: 14px !important;
+            margin-right: 14px !important;
+            padding-left: 18px !important;
+            padding-right: 62px !important;
+            border-radius: 0 0 20px 20px !important;
+          }
+          .topbar.apphead .apphead-copy {
+            margin-left: 0 !important;
+            transform: none !important;
+          }
+        }
+        @media (max-width: 380px) {
+          .topbar.apphead {
+            width: calc(100% - 20px) !important;
+            margin-left: 10px !important;
+            margin-right: 10px !important;
+            padding-left: 15px !important;
+            padding-right: 58px !important;
+          }
+        }
   `}</style>
       {mobileMenuOpen && (
   <button
