@@ -3769,6 +3769,53 @@ tbody tr:hover { background: #F8FAFC !important; }
           .main { padding:0 13px 24px !important; width:100% !important; max-width:none !important; }
           .topbar.apphead { box-sizing:border-box !important; width:100vw !important; max-width:100vw !important; min-width:100vw !important; height:108px !important; min-height:108px !important; margin:0 0 13px calc(50% - 50vw) !important; padding:11px 66px 11px 22px !important; border:0 !important; border-radius:0 0 18px 18px !important; background:linear-gradient(116deg,#123B63,#18558A 52%,#1688C5) !important; box-shadow:inset 0 7px 12px rgba(0,0,0,.23),0 9px 22px rgba(8,35,64,.22) !important; }
         }
+        /* =========================================
+   APPHEADER V6 - LIGHT TEXT CONTRAST
+   ========================================= */
+
+.topbar.apphead .apphead-copy .eyebrow {
+  color: #DDF3FF !important;
+  -webkit-text-fill-color: #DDF3FF !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 3px rgba(0, 25, 60, .25) !important;
+  opacity: 1 !important;
+}
+
+.topbar.apphead .apphead-copy h1 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  font-weight: 850 !important;
+  text-shadow: 0 2px 5px rgba(0, 25, 60, .25) !important;
+  opacity: 1 !important;
+}
+
+/* Sapaan pengguna */
+.topbar.apphead .apphead-greeting {
+  color: #EAF7FF !important;
+  -webkit-text-fill-color: #EAF7FF !important;
+  font-weight: 750 !important;
+  text-shadow: 0 1px 3px rgba(0, 25, 60, .2) !important;
+}
+
+/* Nama pengguna */
+.topbar.apphead .apphead-username {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 5px rgba(0, 25, 60, .25) !important;
+}
+/* Hilangkan garis/bingkai geometris vertikal */
+.topbar.apphead::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Pastikan ilustrasi rumah tetap terlihat */
+.topbar.apphead .apphead-landscape {
+  display: block !important;
+  opacity: .92 !important;
+  z-index: 2 !important;
+}
   `}</style>
       {mobileMenuOpen && (
   <button
