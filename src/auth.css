@@ -194,3 +194,34 @@
 @media(prefers-reduced-motion:reduce) {
   .auth-loading-aura,.auth-loading-mark,.auth-loading-k-stroke,.auth-loading-k-swoosh { animation:none !important; }
 }
+
+/* V3: pemeriksaan sesi tanpa kartu/bingkai putih di belakang logo */
+.auth-loading-dialog {
+  width: min(100%, 360px) !important;
+  padding: 18px 16px 22px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: authCardIn .45s ease both;
+}
+.auth-loading-logo,
+.auth-loading-mark,
+.auth-loading-logo::before,
+.auth-loading-logo::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.auth-loading-aura {
+  background: radial-gradient(circle, rgba(35,166,255,.18) 0%, rgba(36,199,205,.08) 44%, transparent 72%) !important;
+}
+.auth-loading-spark {
+  background: #dffaff !important;
+  box-shadow: 0 0 5px 2px rgba(223,250,255,.75), 0 0 15px 5px rgba(54,190,255,.55) !important;
+}
+.auth-loading-brand { text-shadow: 0 2px 14px rgba(20,112,190,.10); }

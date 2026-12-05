@@ -3645,3 +3645,159 @@ button:focus-visible, .nav-item:focus-visible,
 }
 @keyframes mobile-more-enter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .mobile-more-panel { animation:none !important; } }
+
+/* V3: AppHeader premium, ringkas, dan proporsional */
+.apphead {
+  position: relative !important;
+  isolation: isolate;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  min-height: 112px;
+  margin: 0 0 20px !important;
+  padding: 17px 66px 16px 19px !important;
+  overflow: hidden;
+  border: 1px solid rgba(167, 207, 239, .62);
+  border-radius: 22px;
+  background: linear-gradient(112deg, #f8fcff 0%, #edf7ff 52%, #dceeff 100%);
+  box-shadow: 0 10px 28px rgba(27, 91, 145, .08), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.apphead::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 190px;
+  height: 190px;
+  right: 4%;
+  top: -112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.8), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.apphead .apphead-copy {
+  position: relative !important;
+  z-index: 2;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0 !important;
+  max-width: 66%;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  transform: none !important;
+}
+.apphead .eyebrow {
+  display: block;
+  margin: 0 0 7px !important;
+  color: #6684a2 !important;
+  font-size: 9px !important;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.apphead h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 100%;
+  margin: 0 !important;
+  color: #12365d !important;
+  font-family: Inter, sans-serif !important;
+  font-size: clamp(19px, 5.2vw, 25px) !important;
+  line-height: 1.13 !important;
+  font-weight: 850 !important;
+  letter-spacing: -.045em !important;
+  overflow-wrap: anywhere;
+}
+.apphead .apphead-greeting {
+  color: #416487;
+  font-size: .78em;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.apphead .apphead-username {
+  color: #103b70;
+  font-size: 1.08em;
+  line-height: 1.12;
+  font-weight: 850;
+  text-shadow: 0 2px 8px rgba(17,72,125,.08);
+}
+.apphead .apphead-landscape {
+  position: absolute !important;
+  z-index: 1;
+  right: 48px;
+  bottom: 0;
+  display: block !important;
+  width: min(39%, 220px);
+  height: 82%;
+  min-width: 108px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  transform: none !important;
+  pointer-events: none;
+  opacity: .9;
+}
+.apphead-landscape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.apphead .apphead-logout {
+  position: absolute !important;
+  z-index: 4;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  border: 1px solid #f4d4d4;
+  border-radius: 13px;
+  background: rgba(255,255,255,.92);
+  color: #d33d45;
+  box-shadow: 0 5px 14px rgba(180,54,63,.10);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.apphead .apphead-logout:active { transform: scale(.94); }
+.apphead .mobile-menu-toggle { display: none !important; }
+@media (min-width: 761px) {
+  .apphead { min-height: 124px; padding-left: 24px !important; }
+  .apphead .apphead-copy { max-width: 58%; }
+  .apphead .apphead-landscape { width: 230px; height: 90%; right: 66px; }
+  .apphead h1 { font-size: 27px !important; }
+}
+@media (max-width: 760px) {
+  .apphead {
+    min-height: 102px !important;
+    height: 102px;
+    margin: 0 0 15px !important;
+    padding: 12px 59px 12px 15px !important;
+    border-radius: 19px;
+  }
+  .apphead .apphead-copy { max-width: 68%; }
+  .apphead .eyebrow { margin-bottom: 5px !important; font-size: 8px !important; letter-spacing: .09em; }
+  .apphead h1 { font-size: clamp(18px, 5vw, 22px) !important; line-height: 1.12 !important; }
+  .apphead .apphead-greeting { font-size: .74em; }
+  .apphead .apphead-username { font-size: 1.02em; }
+  .apphead .apphead-landscape {
+    right: 43px;
+    bottom: 0;
+    width: 36%;
+    min-width: 100px;
+    max-width: 150px;
+    height: 76%;
+    opacity: .82;
+  }
+  .apphead .apphead-logout { top: 10px; right: 10px; width: 35px; height: 35px; border-radius: 11px; }
+  .apphead .apphead-logout svg { width: 17px; height: 17px; }
+}
