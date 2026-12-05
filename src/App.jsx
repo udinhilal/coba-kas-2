@@ -3733,7 +3733,25 @@ tbody tr:hover { background: #F8FAFC !important; }
           .hero-card { border-radius:20px !important; }
           .stat-card,.table-card,.form-card,.public-kpi,.public-breakdown,.report-paper { border-radius:15px !important; }
         }
-        @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item { transition:none !important; } }
+        .topbar.apphead { min-height:132px !important; padding-right:76px !important; }
+        .topbar.apphead .apphead-copy { position:relative; z-index:2; max-width:min(72%, 620px); }
+        .apphead-landscape { position:absolute; z-index:0; right:46px; bottom:0; width:min(43%, 390px); height:100%; pointer-events:none; opacity:.88; }
+        .apphead-landscape svg { display:block; width:100%; height:100%; }
+        .apphead-logout { position:absolute; z-index:4; top:15px; right:16px; display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border:1px solid #FECACA; border-radius:14px; color:#DC2626; background:rgba(255,255,255,.92); box-shadow:0 5px 15px rgba(185,28,28,.10); cursor:pointer; transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+        .apphead-logout:hover { background:#FFF1F2; transform:translateY(-1px); box-shadow:0 8px 18px rgba(185,28,28,.15); }
+        .apphead-logout:active { transform:scale(.94); }
+        @media(max-width:800px) {
+          .topbar.apphead { min-height:118px !important; padding:15px 62px 14px 14px !important; }
+          .topbar.apphead .apphead-copy { max-width:76%; }
+          .apphead-landscape { right:30px; width:48%; opacity:.68; }
+          .apphead-logout { top:11px; right:10px; width:38px; height:38px; border-radius:12px; }
+        }
+        @media(max-width:380px) {
+          .topbar.apphead { min-height:108px !important; }
+          .topbar.apphead .apphead-copy { max-width:80%; }
+          .apphead-landscape { right:22px; width:45%; opacity:.48; }
+        }
+        @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item,.apphead-logout { transition:none !important; } }
   `}</style>
       {mobileMenuOpen && (
   <button
@@ -3751,19 +3769,7 @@ tbody tr:hover { background: #F8FAFC !important; }
             <button className={`nav-item ${active === id ? "active" : ""}`} key={id} onClick={() => { setActive(id); setSettingsOpen(false); setMobileMenuOpen(false); if (id === "input") { setPaymentPeriod(getPeriodeSekarang()); setBlock(""); setPaymentSubBlock(""); setResident(""); setClean(""); setKas(""); setOther(""); setEditingEntry(null); } }}><Icon size={18} />{label}{id === "input" && <span className="nav-dot" />}</button>
           ))}
         </nav>
-        <div className="side-bottom"><button className={`nav-item ${settingsOpen ? "active" : ""}`} onClick={() => {setSettingsOpen(!settingsOpen);if (!settingsOpen) setActive("settings");setMobileMenuOpen(false);}}><Settings2 size={18} />Pengaturan</button><div className="profile"><span className="avatar">{(user?.user_metadata?.full_name || user?.email || "W").slice(0,2).toUpperCase()}</span><div><b>{namaPengguna}</b><small>{user?.email || "Akun terverifikasi"}</small></div><button
-  type="button"
-  className="signout-btn"
-  onClick={() => {
-    setMobileMenuOpen(false);
-    requestConfirmation(
-      "Apakah Anda yakin ingin keluar dari aplikasi?",
-      () => onSignOut?.()
-    );
-  }}
->
-  Keluar
-</button></div></div>
+        <div className="side-bottom"><button className={`nav-item ${settingsOpen ? "active" : ""}`} onClick={() => {setSettingsOpen(!settingsOpen);if (!settingsOpen) setActive("settings");setMobileMenuOpen(false);}}><Settings2 size={18} />Pengaturan</button><div className="profile"><span className="avatar">{(user?.user_metadata?.full_name || user?.email || "W").slice(0,2).toUpperCase()}</span><div><b>{namaPengguna}</b><small>{user?.email || "Akun terverifikasi"}</small></div></div></div>
       </aside>
       {mobileMoreOpen && (
         <>
@@ -3814,7 +3820,7 @@ tbody tr:hover { background: #F8FAFC !important; }
     {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
   </button>
 
-  <div>
+  <div className="apphead-copy">
     <span className="eyebrow">
       {formatTanggalIndonesia()}
     </span>
@@ -3837,6 +3843,26 @@ tbody tr:hover { background: #F8FAFC !important; }
         : "Data warga"}
     </h1>
   </div>
+
+  <div className="apphead-landscape" aria-hidden="true">
+    <svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax meet">
+      <path d="M0 112 Q48 82 96 106 T190 101 T280 89 T360 94 V150 H0Z" fill="#B9E3FF" opacity=".72"/>
+      <path d="M0 127 Q58 99 118 119 T238 112 T360 108 V150 H0Z" fill="#83C8F2" opacity=".62"/>
+      <g fill="#5CA9D9" opacity=".72">
+        <path d="M34 104V70h8v34zM22 78q16-28 32 0-2 19-16 19T22 78zM62 108V82h6v26zM53 88q12-22 24 0-2 15-12 15T53 88z"/>
+        <path d="M290 108V68h9v40zM275 79q19-34 38 0-3 22-19 22t-19-22zM326 108V83h6v25zM317 88q12-22 24 0-2 15-12 15t-12-15z"/>
+      </g>
+      <g fill="#FFFFFF" stroke="#8BBDE4" strokeWidth="2">
+        <path d="M112 116V76l35-25 36 25v40z"/><path d="M102 78l45-33 46 33" fill="none" strokeWidth="5" strokeLinecap="round"/>
+        <path d="M130 88h13v15h-13zM154 88h13v15h-13zM143 105h14v11h-14z" fill="#A8D7F5" stroke="none"/>
+        <path d="M207 116V87l25-19 27 19v29z"/><path d="M200 88l32-25 34 25" fill="none" strokeWidth="4" strokeLinecap="round"/>
+        <path d="M218 94h10v11h-10zM239 94h10v11h-10z" fill="#A8D7F5" stroke="none"/>
+      </g>
+    </svg>
+  </div>
+  <button type="button" className="apphead-logout" aria-label="Keluar dari aplikasi" title="Keluar" onClick={() => requestConfirmation("Apakah Anda yakin ingin keluar dari aplikasi?", () => onSignOut?.())}>
+    <LogOut size={19} strokeWidth={2.5} />
+  </button>
 
 </header>
         {notice && <div className="toast"><span>✓</span>{notice}</div>}
@@ -4659,35 +4685,7 @@ const pageEndRow = monthlyRows[lastVisibleIndex];
   </div>
 </section>
 
-    <section className="home-shortcuts" aria-label="Menu lainnya">
-      <div className="home-shortcuts-heading"><div><span className="eyebrow">Akses cepat</span><h2>Akses cepat</h2></div></div>
-      <div className="home-shortcuts-grid">
-        <button type="button" className="home-shortcut" onClick={() => setActive("recap")}><span className="home-shortcut-icon"><CalendarDays size={21}/></span><span><b>Rekap Bulanan</b><small>Ringkasan iuran</small></span></button>
-        <button type="button" className="home-shortcut" onClick={() => setActive("public")}><span className="home-shortcut-icon"><Globe2 size={21}/></span><span><b>Ringkasan Publik</b><small>Informasi kas warga</small></span></button>
-        <button
-  type="button"
-  className="home-shortcut"onClick={() => { setActive("settings"); setSettingsOpen(true); }}
-><span className="home-shortcut-icon"><Settings2 size={21} /></span><span><b>Pengaturan</b><small>Data dan cadangan</small></span></button>
-        <button
-  type="button"
-  className="home-shortcut home-shortcut-logout"
-  onClick={() => {
-    requestConfirmation(
-      "Apakah Anda yakin ingin keluar dari aplikasi?",
-      () => onSignOut?.()
-    );
-  }}
->
-  <span className="home-shortcut-icon">
-    <LogOut size={21} />
-  </span>
-  <span>
-    <b>Keluar</b>
-    <small>Akhiri sesi akun</small>
-  </span>
-</button>
-      </div>
-    </section>
+
       
   </section>
   );

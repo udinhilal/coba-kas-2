@@ -1,44 +1,27 @@
+import { ShieldCheck, LockKeyhole, Sparkles } from "lucide-react";
 
-export default function LoadingScreen({
-  message = "Menyiapkan data kas Anda..."
-}) {
+export default function LoadingScreen({ message = "Menyiapkan data kas Anda..." }) {
   return (
-    <main
-      className="auth-loading"
-      role="status"
-      aria-live="polite"
-    >
-      {/* Animasi buku kas */}
-      <div className="loading-visual" aria-hidden="true">
-
-        <div className="loading-orbit loading-orbit-one"></div>
-        <div className="loading-orbit loading-orbit-two"></div>
-
-        <div className="loading-book">
-          <span className="loading-page loading-page-left"></span>
-          <span className="loading-page loading-page-right"></span>
-          <span className="loading-book-spine"></span>
+    <main className="auth-loading" role="status" aria-live="polite">
+      <div className="auth-loading-glow auth-loading-glow-one" aria-hidden="true" />
+      <div className="auth-loading-glow auth-loading-glow-two" aria-hidden="true" />
+      <section className="auth-loading-dialog">
+        <div className="auth-loading-logo" aria-hidden="true">
+          <span className="auth-loading-mark">K</span>
+          <span className="auth-loading-orbit auth-loading-orbit-a" />
+          <span className="auth-loading-orbit auth-loading-orbit-b" />
+          <span className="auth-loading-spark" />
         </div>
-
-      </div>
-
-      <h1 className="loading-brand">
-        Kas Warga
-      </h1>
-
-      <p className="loading-title">
-        {message}
-      </p>
-
-      {/* Garis animasi pemuatan */}
-      <div className="loading-progress">
-        <span></span>
-      </div>
-
-      <small className="loading-footnote">
-        Mohon tunggu sebentar
-      </small>
-
+        <div className="auth-loading-brand">kas <span>warga</span></div>
+        <div className="auth-loading-status"><span className="auth-loading-status-dot" /> KONEKSI AMAN</div>
+        <h1>{message}</h1>
+        <p>Mohon tunggu, kami sedang menyiapkan akses aplikasi Anda.</p>
+        <div className="auth-loading-track"><span /></div>
+        <div className="auth-loading-secure"><ShieldCheck size={16} /><span>Memastikan sesi dan koneksi Supabase</span><LockKeyhole size={14} /></div>
+        <div className="auth-loading-sparkle"><Sparkles size={13} /> Data Anda tetap terlindungi</div>
+      </section>
+      <div className="auth-loading-wave auth-loading-wave-back" />
+      <div className="auth-loading-wave auth-loading-wave-front" />
     </main>
   );
 }

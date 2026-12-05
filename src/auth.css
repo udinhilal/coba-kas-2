@@ -26,3 +26,95 @@
 @media(max-width:390px){.auth-shell{padding-left:13px;padding-right:13px}.auth-card{padding:22px 17px}.auth-intro h1{font-size:24px}.auth-input-wrap{height:50px}}
 @media(prefers-reduced-motion:reduce){.auth-intro,.auth-card,.auth-logo-mark:after,.auth-logo-spark{animation:none!important}.auth-submit,.auth-input-wrap{transition:none!important}}
 .auth-form label:not(.auth-field-label) input{width:100%;height:50px;padding:0 14px;border:1.5px solid #d2e0f1;border-radius:14px;background:#fbfdff;color:#173b70;font:500 14px Inter,sans-serif;box-sizing:border-box}.auth-form label:not(.auth-field-label) input:focus{outline:0;border-color:#3189dc;box-shadow:0 0 0 4px #58a5ed20;background:#fff}
+
+/* ==========================================================
+   MOBILE LOGIN FIT — satu layar, tanpa scroll pada halaman masuk
+   ========================================================== */
+@media (max-width:850px){
+  html:has(.auth-shell), body:has(.auth-shell), body:has(.auth-shell) #root{height:100%;min-height:0;overflow:hidden}
+  .auth-shell{height:100vh;height:100svh;height:100dvh;min-height:0;box-sizing:border-box;overflow:hidden;padding:clamp(8px,2.2svh,18px) 16px max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+  .auth-layout{width:min(100%,470px);max-width:470px;max-height:100%;height:auto;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(8px,1.8svh,15px)}
+  .auth-intro{width:100%;max-width:100%;flex:none;margin:0 auto;text-align:center;animation:authRise .55s ease both}
+  .auth-logo-wrap{width:clamp(48px,8.2svh,68px);height:clamp(48px,8.2svh,68px);margin:0 auto 5px}
+  .auth-logo-mark{font-size:clamp(34px,6.3svh,48px);border-radius:18px;padding-right:5px}
+  .auth-logo-spark{right:-7px;top:4px;width:7px;height:7px}
+  .auth-brand-name{font-size:clamp(27px,5.2vw,36px);line-height:1}
+  .auth-community-pill{margin:6px auto 3px;padding:5px 16px;font-size:11px}
+  .auth-location{font-size:10px;line-height:1.2}
+  .auth-community-divider{margin:clamp(7px,1.3svh,12px) auto;gap:10px}
+  .auth-community-divider span{width:min(76px,18vw)}
+  .auth-community-divider svg{width:17px;height:17px}
+  .auth-intro h1{font-size:clamp(19px,4.6vw,25px);line-height:1.12;margin:0 0 3px}
+  .auth-description{font-size:clamp(10px,2.8vw,12px);line-height:1.35;max-width:340px}
+  .auth-trust-note{display:none}
+  .auth-card{width:100%;box-sizing:border-box;flex:none;padding:clamp(14px,2.6svh,21px) clamp(15px,4.5vw,22px);border-radius:22px;animation:authCardIn .58s .04s ease both;box-shadow:0 15px 38px #164b8320,0 3px 10px #2e75b00c}
+  .auth-card-heading{margin-bottom:clamp(10px,1.8svh,15px)}
+  .auth-card-kicker{font-size:9px}
+  .auth-card-heading h2{font-size:clamp(19px,4.8vw,23px);margin:5px 0 3px}
+  .auth-card-heading p{font-size:11px;line-height:1.35}
+  .auth-form{gap:clamp(9px,1.7svh,13px)}
+  .auth-form label{gap:5px;font-size:11px}
+  .auth-input-wrap{height:clamp(42px,6.2svh,48px);min-height:42px;border-radius:13px;padding:0 12px;gap:9px}
+  .auth-input-wrap>svg{width:16px;height:16px;flex:none}
+  .auth-input-wrap input{font-size:12px!important}
+  .auth-password-toggle{width:30px;height:30px}
+  .auth-password-toggle svg{width:17px;height:17px}
+  .auth-submit{height:clamp(44px,6.5svh,50px);min-height:44px;margin-top:1px;border-radius:13px!important;font-size:13px!important}
+  .auth-links{margin-top:8px;gap:8px}
+  .auth-links button{font-size:11px;padding:3px 0}
+  .auth-message{font-size:10px;padding:8px 10px}
+  .auth-card-foot{margin-top:10px;padding-top:9px;font-size:9px;gap:5px}
+  .auth-card-foot svg{width:13px;height:13px}
+  .auth-wave{height:74px;z-index:0}
+  .auth-wave-back{bottom:-52px}
+  .auth-wave-front{bottom:-64px}
+  /* Form daftar/reset dapat memakai scroll bila kontennya memang lebih panjang. */
+  .auth-shell:not(.auth-mode-signin){overflow-y:auto;align-items:flex-start}
+  .auth-shell:not(.auth-mode-signin) .auth-layout{margin:auto 0}
+}
+@media (max-width:390px){
+  .auth-shell{padding-left:12px;padding-right:12px}
+  .auth-layout{gap:7px}
+  .auth-card{padding:13px 14px}
+  .auth-card-heading{margin-bottom:9px}
+  .auth-form{gap:8px}
+  .auth-card-foot{margin-top:8px;padding-top:7px}
+}
+@media (max-height:700px) and (max-width:850px){
+  .auth-shell{padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .auth-layout{gap:6px}
+  .auth-logo-wrap{width:44px;height:44px;margin-bottom:3px}
+  .auth-logo-mark{font-size:31px;border-radius:14px}
+  .auth-community-pill{margin:4px auto 2px;padding:4px 13px}
+  .auth-community-divider{margin:5px auto}
+  .auth-intro h1{font-size:19px}
+  .auth-description{font-size:10px}
+  .auth-card{padding:11px 14px}
+  .auth-card-heading{margin-bottom:7px}
+  .auth-form{gap:7px}
+  .auth-input-wrap{height:40px;min-height:40px}
+  .auth-submit{height:42px;min-height:42px}
+  .auth-card-foot{margin-top:6px;padding-top:6px}
+}
+
+/* Dialog pemeriksaan sesi — visual senada dengan halaman login */
+.auth-loading{position:relative;isolation:isolate;width:100%;height:100vh;height:100svh;height:100dvh;min-height:0;box-sizing:border-box;overflow:hidden;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 18% 8%,#d9edff 0,transparent 36%),radial-gradient(ellipse at 88% 24%,#b8dcff 0,transparent 34%),linear-gradient(145deg,#f8fbff,#eaf4ff 55%,#dceeff);color:#102f5f;font-family:Inter,sans-serif}
+.auth-loading-dialog{position:relative;z-index:2;width:min(100%,340px);box-sizing:border-box;padding:30px 24px 24px;text-align:center;border:1px solid #ffffffed;border-radius:27px;background:linear-gradient(145deg,#ffffffef,#f7fbfff2);box-shadow:0 24px 65px #164b8325,0 4px 14px #2e75b00c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:authCardIn .45s ease both}
+.auth-loading-logo{position:relative;width:78px;height:78px;margin:0 auto 13px;display:grid;place-items:center}
+.auth-loading-mark{position:relative;z-index:2;width:64px;height:64px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#1688ef,#063d89 72%);color:#fff;font-size:48px;font-weight:850;letter-spacing:-.1em;padding-right:5px;box-shadow:0 13px 28px #1265b74a,inset 0 1px 0 #ffffff80;animation:authLoadingFloat 2s ease-in-out infinite}
+.auth-loading-orbit{position:absolute;inset:1px;border:1.5px solid #38a6ed80;border-radius:50%;transform:rotate(-25deg) scaleX(1.25);animation:authLoadingOrbit 3s linear infinite}
+.auth-loading-orbit-b{inset:8px;border-color:#24c9c080;transform:rotate(35deg) scaleX(1.28);animation-direction:reverse;animation-duration:4s}
+.auth-loading-spark{position:absolute;z-index:3;right:1px;top:8px;width:7px;height:7px;border-radius:50%;background:white;box-shadow:0 0 7px 3px #fff,0 0 18px 6px #55cfff;animation:authPulse 1.5s ease-in-out infinite}
+.auth-loading-brand{font-size:29px;font-weight:850;letter-spacing:-.06em;color:#102f68}.auth-loading-brand span{color:#0878d8}
+.auth-loading-status{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 10px;border-radius:99px;background:#e8f4ff;color:#1768ad;font-size:9px;font-weight:850;letter-spacing:.12em}
+.auth-loading-status-dot{width:6px;height:6px;border-radius:50%;background:#20b99a;box-shadow:0 0 0 4px #20b99a20;animation:authPulse 1.3s infinite}
+.auth-loading-dialog h1{margin:16px 0 6px;font-size:17px;font-weight:800;color:#123766}
+.auth-loading-dialog p{margin:0 auto;color:#7186a4;font-size:11px;line-height:1.55;max-width:250px}
+.auth-loading-track{height:5px;margin:20px 0 13px;border-radius:99px;background:#e2edf9;overflow:hidden}
+.auth-loading-track span{display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#087bd7,#24c9c0,#087bd7);background-size:200% 100%;animation:authLoadingProgress 1.8s ease-in-out infinite}
+.auth-loading-secure{display:flex;align-items:center;justify-content:center;gap:7px;color:#315b88;font-size:10px;font-weight:700}.auth-loading-secure svg:first-child{color:#1685ca}.auth-loading-secure svg:last-child{color:#20a997}
+.auth-loading-sparkle{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:13px;color:#8aa0bb;font-size:9px}.auth-loading-sparkle svg{color:#28a8c7}
+.auth-loading-glow{position:absolute;z-index:0;border-radius:50%;pointer-events:none;filter:blur(2px)}.auth-loading-glow-one{width:340px;height:340px;left:-170px;top:-170px;background:radial-gradient(circle,#fff,transparent 68%)}.auth-loading-glow-two{width:420px;height:420px;right:-220px;bottom:-200px;background:radial-gradient(circle,#a9d6ff88,transparent 68%)}
+.auth-loading-wave{position:absolute;z-index:1;left:-5%;width:110%;height:100px;border-radius:50% 50% 0 0;pointer-events:none}.auth-loading-wave-back{bottom:-68px;background:linear-gradient(100deg,#6fc7e9aa,#0b5eb9);transform:rotate(-3deg)}.auth-loading-wave-front{bottom:-84px;background:linear-gradient(100deg,#26c8b4,#0872c9 55%,#063c83);transform:rotate(2deg)}
+@keyframes authLoadingFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.025)}}@keyframes authLoadingOrbit{from{rotate:0deg}to{rotate:360deg}}@keyframes authLoadingProgress{0%{transform:translateX(-110%)}55%{transform:translateX(100%)}100%{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.auth-loading-dialog,.auth-loading-mark,.auth-loading-orbit,.auth-loading-orbit-b,.auth-loading-spark,.auth-loading-status-dot,.auth-loading-track span{animation:none!important}}

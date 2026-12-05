@@ -251,7 +251,7 @@ if (!ready) {
       : "Masukkan kata sandi baru untuk akun Anda.";
 
   return (
-    <main className="auth-shell">
+    <main className={`auth-shell auth-mode-${mode}`}>
       <div className="auth-orb auth-orb-one" aria-hidden="true" />
       <div className="auth-orb auth-orb-two" aria-hidden="true" />
       <div className="auth-wave auth-wave-back" aria-hidden="true" />
