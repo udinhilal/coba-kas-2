@@ -3979,7 +3979,103 @@ tbody tr:hover { background: #F8FAFC !important; }
           .topbar.apphead .apphead-landscape { width: 58% !important; height: 100% !important; }
           .topbar.apphead .apphead-logout { right: 19px !important; }
         }
+        
+/* ==========================================
+   APPHEADER FINAL V5
+   FULL WIDTH + STATUS BAR FLUSH
+   ========================================== */
 
+@media screen and (max-width: 800px) {
+
+  /* Hilangkan jarak atas dan pertahankan
+     padding konten normal di bawah header */
+  .main {
+    padding: 0 13px 24px !important;
+    margin-top: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Header memenuhi seluruh lebar layar */
+  .topbar.apphead {
+    position: relative !important;
+    box-sizing: border-box !important;
+
+    width: calc(100% + 26px) !important;
+    max-width: none !important;
+
+    margin-top: 0 !important;
+    margin-left: -13px !important;
+    margin-right: -13px !important;
+    margin-bottom: 17px !important;
+
+    /* Pertahankan ukuran dan proporsi desain */
+    min-height: 92px !important;
+    height: 92px !important;
+
+    /* Ruang aman teks dan tombol */
+    padding: 9px 76px 9px 24px !important;
+
+    /* Bentuk header */
+    border-radius: 0 0 22px 22px !important;
+
+    /* Bayangan tipis di bawah status bar
+       sekaligus bayangan lembut di bawah header */
+    box-shadow:
+      0 -3px 9px rgba(0, 0, 0, .20),
+      0 9px 23px rgba(5, 45, 90, .18) !important;
+
+    border-top: 0 !important;
+    overflow: hidden !important;
+    transform: none !important;
+  }
+
+  /* Posisi teks tetap aman dari tepi */
+  .topbar.apphead .apphead-copy {
+    margin: 0 !important;
+    transform: none !important;
+    padding-left: 0 !important;
+    min-width: 0 !important;
+  }
+
+  /* Ilustrasi rumah tetap proporsional */
+  .topbar.apphead .apphead-landscape {
+    right: 70px !important;
+    bottom: 0 !important;
+    width: 34% !important;
+    height: 100% !important;
+    max-height: none !important;
+    z-index: 2 !important;
+  }
+
+  /* Tombol keluar tetap memiliki jarak aman */
+  .topbar.apphead .apphead-logout {
+    right: 16px !important;
+    top: 10px !important;
+    z-index: 5 !important;
+  }
+
+}
+
+/* Penyesuaian layar HP kecil */
+@media screen and (max-width: 380px) {
+
+  .topbar.apphead {
+    min-height: 88px !important;
+    height: 88px !important;
+    padding-left: 19px !important;
+    padding-right: 68px !important;
+  }
+
+  .topbar.apphead .apphead-landscape {
+    right: 61px !important;
+    width: 33% !important;
+  }
+
+  .topbar.apphead .apphead-logout {
+    right: 12px !important;
+  }
+
+}
   `}</style>
       {mobileMenuOpen && (
   <button
