@@ -3733,23 +3733,31 @@ tbody tr:hover { background: #F8FAFC !important; }
           .hero-card { border-radius:20px !important; }
           .stat-card,.table-card,.form-card,.public-kpi,.public-breakdown,.report-paper { border-radius:15px !important; }
         }
-        .topbar.apphead { min-height:132px !important; padding-right:76px !important; }
-        .topbar.apphead .apphead-copy { position:relative; z-index:2; max-width:min(72%, 620px); }
-        .apphead-landscape { position:absolute; z-index:0; right:46px; bottom:0; width:min(43%, 390px); height:100%; pointer-events:none; opacity:.88; }
+        .topbar.apphead { position:relative !important; display:flex !important; align-items:center !important; min-height:148px !important; padding:20px 82px 20px 23px !important; }
+        .topbar.apphead .apphead-copy { position:relative; z-index:2; width:60%; max-width:620px; min-width:0; }
+        .topbar.apphead .apphead-copy .eyebrow { display:block; margin:0 0 9px; font-size:clamp(10px,1.2vw,12px); line-height:1.35; letter-spacing:.11em; font-weight:800; }
+        .topbar.apphead .apphead-copy h1 { display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin:0; max-width:100%; font-size:clamp(21px,3vw,30px) !important; line-height:1.12 !important; overflow-wrap:anywhere; }
+        .apphead-greeting { display:block; font-size:.78em; font-weight:750; letter-spacing:-.025em; }
+        .apphead-username { display:block; max-width:100%; font-size:1em; font-weight:900; }
+        .apphead-landscape { position:absolute; z-index:1; right:66px; bottom:0; width:35%; max-width:390px; height:82%; pointer-events:none; opacity:.78; }
         .apphead-landscape svg { display:block; width:100%; height:100%; }
-        .apphead-logout { position:absolute; z-index:4; top:15px; right:16px; display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border:1px solid #FECACA; border-radius:14px; color:#DC2626; background:rgba(255,255,255,.92); box-shadow:0 5px 15px rgba(185,28,28,.10); cursor:pointer; transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+        .apphead-logout { position:absolute; z-index:4; top:16px; right:16px; display:inline-flex; align-items:center; justify-content:center; width:43px; height:43px; border:1px solid #FECACA; border-radius:14px; color:#DC2626; background:rgba(255,255,255,.96); box-shadow:0 5px 15px rgba(185,28,28,.10); cursor:pointer; transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
         .apphead-logout:hover { background:#FFF1F2; transform:translateY(-1px); box-shadow:0 8px 18px rgba(185,28,28,.15); }
         .apphead-logout:active { transform:scale(.94); }
         @media(max-width:800px) {
-          .topbar.apphead { min-height:118px !important; padding:15px 62px 14px 14px !important; }
-          .topbar.apphead .apphead-copy { max-width:76%; }
-          .apphead-landscape { right:30px; width:48%; opacity:.68; }
-          .apphead-logout { top:11px; right:10px; width:38px; height:38px; border-radius:12px; }
+          .topbar.apphead { min-height:136px !important; padding:17px 62px 16px 15px !important; }
+          .topbar.apphead .apphead-copy { width:60%; max-width:60%; }
+          .topbar.apphead .apphead-copy .eyebrow { font-size:10px; margin-bottom:8px; letter-spacing:.09em; }
+          .topbar.apphead .apphead-copy h1 { font-size:clamp(20px,5.4vw,24px) !important; line-height:1.12 !important; }
+          .apphead-greeting { font-size:.76em; }
+          .apphead-landscape { right:52px; width:37%; height:75%; opacity:.68; }
+          .apphead-logout { top:12px; right:10px; width:38px; height:38px; border-radius:12px; }
         }
         @media(max-width:380px) {
-          .topbar.apphead { min-height:108px !important; }
-          .topbar.apphead .apphead-copy { max-width:80%; }
-          .apphead-landscape { right:22px; width:45%; opacity:.48; }
+          .topbar.apphead { min-height:126px !important; padding-left:13px !important; padding-right:56px !important; }
+          .topbar.apphead .apphead-copy { width:61%; max-width:61%; }
+          .topbar.apphead .apphead-copy h1 { font-size:19px !important; }
+          .apphead-landscape { right:47px; width:35%; opacity:.55; }
         }
         @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item,.apphead-logout { transition:none !important; } }
   `}</style>
@@ -3826,21 +3834,15 @@ tbody tr:hover { background: #F8FAFC !important; }
     </span>
 
     <h1>
-      {active === "overview"
-        ? `Selamat datang, ${namaPengguna}`
-        : active === "input"
-        ? "Input pembayaran"
-        : active === "cashflow"
-        ? "Arus keuangan"
-        : active === "recap"
-        ? "Rekap bulanan"
-        : active === "report"
-        ? "Laporan warga"
-        : active === "public"
-        ? "Ringkasan publik"
-        : active === "settings"
-        ? "Pengaturan"
-        : "Data warga"}
+      {active === "overview" ? <>
+        <span className="apphead-greeting">Selamat datang,</span>
+        <span className="apphead-username">{namaPengguna}</span>
+      </> : active === "input" ? "Input pembayaran"
+        : active === "cashflow" ? "Arus keuangan"
+        : active === "recap" ? "Rekap bulanan"
+        : active === "report" ? "Laporan warga"
+        : active === "public" ? "Ringkasan publik"
+        : active === "settings" ? "Pengaturan" : "Data warga"}
     </h1>
   </div>
 

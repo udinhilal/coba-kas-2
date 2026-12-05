@@ -7,7 +7,11 @@ export default function LoadingScreen({ message = "Menyiapkan data kas Anda..." 
       <div className="auth-loading-glow auth-loading-glow-two" aria-hidden="true" />
       <section className="auth-loading-dialog">
         <div className="auth-loading-logo" aria-hidden="true">
-          <span className="auth-loading-mark">K</span>
+          <svg className="auth-loading-mark" viewBox="0 0 72 72" role="img" aria-label="Logo Kas Warga">
+            <path d="M17 9v54M17 36 55 9M17 36l38 27" fill="none" stroke="url(#loadingKGradient)" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M37 49c8-10 18-13 27-10-5 10-14 16-27 16-8 0-15-3-20-8" fill="none" stroke="#21BFC5" strokeWidth="5" strokeLinecap="round" />
+            <defs><linearGradient id="loadingKGradient" x1="12" y1="8" x2="60" y2="65" gradientUnits="userSpaceOnUse"><stop stopColor="#1595EE"/><stop offset="1" stopColor="#073E91"/></linearGradient></defs>
+          </svg>
           <span className="auth-loading-orbit auth-loading-orbit-a" />
           <span className="auth-loading-orbit auth-loading-orbit-b" />
           <span className="auth-loading-spark" />
