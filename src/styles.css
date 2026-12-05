@@ -3611,3 +3611,37 @@ button:focus-visible, .nav-item:focus-visible,
 @media print {
   .mobile-floating-nav { display: none !important; }
 }
+
+/* Menu tambahan navbar mobile KasKu */
+@media screen and (max-width: 800px) {
+  .mobile-more-backdrop {
+    position: fixed;
+    z-index: 1090;
+    inset: 0;
+    border: 0;
+    background: rgba(10, 24, 40, .22);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-more-panel {
+    position: fixed;
+    z-index: 1100;
+    left: 12px;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding: 15px;
+    border: 1px solid rgba(148, 163, 184, .24);
+    border-radius: 19px;
+    background: var(--surface, #fff);
+    color: var(--text, #17324d);
+    box-shadow: 0 16px 44px rgba(15, 35, 55, .20);
+    animation: mobile-more-enter .2s cubic-bezier(.2,.75,.25,1) both;
+  }
+  .mobile-more-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; font-size:14px; }
+  .mobile-more-heading > button { display:grid; place-items:center; width:32px; height:32px; border:0; border-radius:10px; background:rgba(148,163,184,.13); color:inherit; }
+  .mobile-more-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .mobile-more-grid > button { display:flex; align-items:center; gap:10px; min-width:0; min-height:58px; padding:10px 11px; border:1px solid rgba(148,163,184,.2); border-radius:13px; background:rgba(148,163,184,.07); color:inherit; text-align:left; font:600 12px/1.25 Inter,sans-serif; }
+  .mobile-more-grid > button svg { flex:0 0 auto; color:var(--emerald, #0f766e); }
+  .mobile-more-grid > button.active { border-color:rgba(16,185,129,.45); background:rgba(16,185,129,.11); color:var(--emerald-forest, #065f46); }
+}
+@keyframes mobile-more-enter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .mobile-more-panel { animation:none !important; } }

@@ -1,6 +1,7 @@
 
 import LoadingScreen from "./LoadingScreen.jsx";
 import { useEffect, useState } from "react";
+import { ArrowRight, Eye, EyeOff, Mail, LockKeyhole, UsersRound, ShieldCheck, Sparkles, MapPin } from "lucide-react";
 import { supabase, supabaseConfigured } from "./lib/supabaseClient";
 
 export default function AuthGate({ children }) {
@@ -251,209 +252,56 @@ if (!ready) {
 
   return (
     <main className="auth-shell">
-      <section className="auth-card">
-
-        <div className="auth-brand">
-          <span className="brand-mark">K</span>
-          <div className="auth-community-meta">
-            <strong>kas warga</strong>
-            <small className="auth-community-rt">{communityIdentityLine}</small>
-            {communityLocationLine && (
-              <small className="auth-community-location">{communityLocationLine}</small>
-            )}
+      <div className="auth-orb auth-orb-one" aria-hidden="true" />
+      <div className="auth-orb auth-orb-two" aria-hidden="true" />
+      <div className="auth-wave auth-wave-back" aria-hidden="true" />
+      <div className="auth-layout">
+        <section className="auth-intro">
+          <div className="auth-logo-wrap">
+            <span className="auth-logo-mark">K</span>
+            <span className="auth-logo-spark" />
           </div>
-        </div>
+          <div className="auth-brand-name">kas <span>warga</span></div>
+          <div className="auth-community-pill">{communityIdentityLine}</div>
+          {communityLocationLine && <div className="auth-location"><MapPin size={14}/>{communityLocationLine}</div>}
+          <div className="auth-community-divider"><span/><UsersRound size={22}/><span/></div>
+          <h1>{mode === "signin" ? "Selamat datang kembali" : title}</h1>
+          <p className="auth-description">{mode === "signin" ? "Masuk untuk mengelola keuangan warga dengan mudah, aman, dan transparan." : description}</p>
+          <div className="auth-trust-note"><ShieldCheck size={19}/><span>Akses aman untuk pengelola kas warga</span></div>
+        </section>
 
-        <h1>{title}</h1>
-
-        <p className="auth-description">
-          {description}
-        </p>
-
-        <form className="auth-form" onSubmit={submit}>
-
-          {mode === "signup" && (
-  <>
-    <label>
-      Nama lengkap
-      <input
-        autoComplete="name"
-        value={fullName}
-        onChange={(e) => setFullName(e.target.value)}
-        required
-      />
-    </label>
-
-    <label>
-      Username
-      <input
-        type="text"
-        autoComplete="username"
-        placeholder="Contoh: hilaludin"
-        value={username}
-        onChange={(e) =>
-          setUsername(
-            e.target.value.toLowerCase().replace(/\s/g, "")
-          )
-        }
-        minLength={3}
-        maxLength={30}
-        pattern="[a-z0-9._-]+"
-        title="Gunakan huruf kecil, angka, titik, garis bawah, atau tanda hubung."
-        required
-      />
-      <small>Username digunakan untuk identitas akun dan nama tampilan.</small>
-    </label>
-  </>
-)}
-          {mode !== "update" && (
-            <label>
-              Email
-              <input
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-          )}
-
-          {mode !== "reset" && (
-            <label>
-              Kata sandi
-
-              <div className="auth-password-field">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  minLength={8}
-                  autoComplete={
-                    mode === "signin"
-                      ? "current-password"
-                      : "new-password"
-                  }
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-
-                <button
-                  className="auth-password-toggle"
-                  type="button"
-                  onClick={() =>
-                    setShowPassword((value) => !value)
-                  }
-                  aria-label={
-                    showPassword
-                      ? "Sembunyikan kata sandi"
-                      : "Tampilkan kata sandi"
-                  }
-                >
-                  {showPassword ? "Sembunyikan" : "Tampilkan"}
-                </button>
-              </div>
-            </label>
-          )}
-
-          {(mode === "signup" || mode === "update") && (
-            <label>
-              Ulangi kata sandi
-
-              <div className="auth-password-field">
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) =>
-                    setConfirmPassword(e.target.value)
-                  }
-                  required
-                />
-
-                <button
-                  className="auth-password-toggle"
-                  type="button"
-                  onClick={() =>
-                    setShowConfirmPassword((value) => !value)
-                  }
-                  aria-label={
-                    showConfirmPassword
-                      ? "Sembunyikan ulangi kata sandi"
-                      : "Tampilkan ulangi kata sandi"
-                  }
-                >
-                  {showConfirmPassword
-                    ? "Sembunyikan"
-                    : "Tampilkan"}
-                </button>
-              </div>
-            </label>
-          )}
-
-          {notice && (
-            <p className="auth-message" role="status">
-              {notice}
-            </p>
-          )}
-
-          <button
-            className="primary-btn auth-submit"
-            type="submit"
-            disabled={busy}
-          >
-            {busy
-              ? "Memproses…"
-              : mode === "signin"
-              ? "Sign in"
-              : mode === "signup"
-              ? "Sign up"
-              : mode === "reset"
-              ? "Kirim tautan reset"
-              : "Simpan Kata Sandi Baru"}
-          </button>
-
-        </form>
-
-        <div className="auth-links">
-          {mode === "signin" ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("signup");
-                  setNotice("");
-                }}
-              >
-                Sign up
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("reset");
-                  setNotice("");
-                }}
-              >
-                Lupa password?
-              </button>
-            </>
-          ) : mode !== "update" ? (
-            <button
-              type="button"
-              onClick={() => {
-                setMode("signin");
-                setNotice("");
-                setPassword("");
-                setConfirmPassword("");
-              }}
-            >
-              Kembali ke Sign in
-            </button>
-          ) : null}
-        </div>
-
-      </section>
+        <section className="auth-card">
+          <div className="auth-card-heading">
+            <span className="auth-card-kicker"><Sparkles size={14}/> PORTAL PENGELOLA</span>
+            <h2>{mode === "signin" ? "Masuk akun" : title}</h2>
+            <p>{mode === "signin" ? "Silakan masukkan email dan kata sandi Anda." : description}</p>
+          </div>
+          <form className="auth-form" onSubmit={submit}>
+            {mode === "signup" && (
+              <>
+                <label>Nama lengkap<input autoComplete="name" placeholder="Masukkan nama lengkap" value={fullName} onChange={(e) => setFullName(e.target.value)} required /></label>
+                <label>Username<input type="text" autoComplete="username" placeholder="Contoh: hilaludin" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))} minLength={3} maxLength={30} pattern="[a-z0-9._-]+" title="Gunakan huruf kecil, angka, titik, garis bawah, atau tanda hubung." required /><small>Username digunakan untuk identitas akun dan nama tampilan.</small></label>
+              </>
+            )}
+            {mode !== "update" && (
+              <label className="auth-field-label"><span>Email</span><div className="auth-input-wrap"><Mail size={19}/><input type="email" autoComplete="email" placeholder="Masukkan email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div></label>
+            )}
+            {mode !== "reset" && (
+              <label className="auth-field-label"><span>Kata sandi</span><div className="auth-input-wrap"><LockKeyhole size={19}/><input type={showPassword ? "text" : "password"} minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder="Masukkan kata sandi" value={password} onChange={(e) => setPassword(e.target.value)} required /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}>{showPassword ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></label>
+            )}
+            {(mode === "signup" || mode === "update") && (
+              <label className="auth-field-label"><span>Ulangi kata sandi</span><div className="auth-input-wrap"><LockKeyhole size={19}/><input type={showConfirmPassword ? "text" : "password"} minLength={8} autoComplete="new-password" placeholder="Ulangi kata sandi" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required /><button className="auth-password-toggle" type="button" onClick={() => setShowConfirmPassword((value) => !value)} aria-label={showConfirmPassword ? "Sembunyikan ulangi kata sandi" : "Tampilkan ulangi kata sandi"}>{showConfirmPassword ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></label>
+            )}
+            {notice && <p className="auth-message" role="status">{notice}</p>}
+            <button className="primary-btn auth-submit" type="submit" disabled={busy}>{busy ? "Memproses…" : mode === "signin" ? <>Masuk <ArrowRight size={19}/></> : mode === "signup" ? "Daftar akun" : mode === "reset" ? "Kirim tautan reset" : "Simpan kata sandi baru"}</button>
+          </form>
+          <div className="auth-links">
+            {mode === "signin" ? <><button type="button" onClick={() => { setMode("signup"); setNotice(""); }}>Daftar akun</button><button type="button" onClick={() => { setMode("reset"); setNotice(""); }}>Lupa kata sandi?</button></> : mode !== "update" ? <button type="button" onClick={() => { setMode("signin"); setNotice(""); setPassword(""); setConfirmPassword(""); }}>Kembali ke halaman masuk</button> : null}
+          </div>
+          <div className="auth-card-foot"><ShieldCheck size={15}/> Data akun terlindungi melalui autentikasi aman</div>
+        </section>
+      </div>
+      <div className="auth-wave auth-wave-front" aria-hidden="true" />
     </main>
   );
 }

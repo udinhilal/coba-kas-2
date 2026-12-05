@@ -1,7 +1,7 @@
 // Pinned subject: simple RT finance app for a neighborhood treasurer. Plan: warm paper ledger meets modern utility, with terracotta as the one owned accent, a fast entry flow, and monthly recaps that make cash movement obvious.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
+import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Grid2X2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import "./styles.css";
 
@@ -381,6 +381,7 @@ export default function App({ user, onSignOut }) {
   const handleConfirmAction = () => closeConfirmDialog(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const fileInput = { current: null };
 
   useEffect(() => {
@@ -3671,6 +3672,68 @@ tbody tr:hover { background: #F8FAFC !important; }
     box-decoration-break: clone !important;
   }
 }
+
+
+        /* KAS WARGA — BLUE FINTECH VISUAL SYSTEM */
+        :root {
+          --emerald-forest: #0D3264;
+          --emerald: #0878D1;
+          --emerald-hover: #075BA8;
+          --mint: #66D8F0;
+          --page-bg: #EFF6FF;
+          --surface: #FFFFFF;
+          --border-soft: #D8E7F7;
+          --text-main: #17365F;
+          --text-muted: #6D83A2;
+          --navy-deep: #102F60;
+        }
+        body, .app-shell, .main { background: #EFF6FF !important; color: #17365F !important; }
+        .app-shell { background-image: radial-gradient(ellipse at 90% 0%, rgba(179,218,255,.34), transparent 34%) !important; }
+        .sidebar { background: linear-gradient(180deg,#0D3264 0%,#124B85 100%) !important; border-color:#1D5489 !important; box-shadow:8px 0 28px rgba(16,47,96,.10) !important; }
+        .brand strong,.brand small,.side-label,.sidebar .nav-item,.sidebar .profile,.sidebar .profile small { color:#EAF4FF !important; }
+        .brand-mark { background:linear-gradient(145deg,#1386E8,#073D83) !important; color:#fff !important; border-radius:12px !important; box-shadow:0 7px 18px rgba(0,0,0,.18),inset 0 1px 0 #ffffff70 !important; }
+        .sidebar .nav-item { border-radius:12px !important; transition:background .18s ease,color .18s ease,transform .18s ease !important; }
+        .sidebar .nav-item:hover,.sidebar .nav-item.active { background:rgba(191,219,254,.16) !important; color:#fff !important; }
+        .sidebar .nav-item.active { box-shadow:inset 3px 0 0 #67DDF2 !important; }
+        .sidebar .nav-item.active svg,.brand-mark svg { color:#D8F6FF !important; }
+        .main { min-width:0; }
+        .topbar.apphead { position:relative !important; overflow:hidden; isolation:isolate; padding:20px 23px !important; margin:0 0 22px !important; border:1px solid #D9EAFE !important; border-radius:22px !important; background:linear-gradient(112deg,#E5F3FF 0%,#F8FBFF 58%,#D9ECFF 100%) !important; box-shadow:0 9px 26px rgba(39,105,171,.07) !important; }
+        .topbar.apphead:after { content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-65px;top:-120px;border-radius:50%;background:radial-gradient(circle,#9CCFFF80,transparent 68%); }
+        .topbar.apphead .eyebrow { color:#5D7DA4 !important; }
+        .topbar.apphead h1,.topbar h1 { color:#102F60 !important; font-weight:850 !important; letter-spacing:-.045em !important; }
+        .mobile-menu-toggle { border-color:#C9DDF3 !important; background:#FFFFFFD9 !important; color:#145A9D !important; border-radius:12px !important; }
+        .hero-card { position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.45) !important; border-radius:23px !important; background:linear-gradient(118deg,#087BD4 0%,#0753A2 58%,#0D3675 100%) !important; box-shadow:0 16px 34px rgba(13,77,145,.18) !important; }
+        .hero-card:after { content:"";position:absolute;pointer-events:none;right:-55px;top:-90px;width:250px;height:250px;border-radius:50%;border:1px solid rgba(255,255,255,.13);box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025); }
+        .hero-card .eyebrow.light,.hero-card .hero-note { color:#D9EEFF !important; }
+        .hero-card .sun { background:rgba(191,219,254,.25) !important; }
+        .hero-card .h1 { background:rgba(7,25,45,.24) !important; }
+        .hero-card .h2 { background:rgba(147,197,253,.25) !important; }
+        .stat-card,.table-card,.form-card,.recap-grid>div,.backup-card,.balance-settings,.reset-card,.public-kpi,.public-breakdown,.report-paper,.home-shortcut,.section-card { border:1px solid #DCEAF8 !important; border-radius:17px !important; background:#FFFFFF !important; box-shadow:0 7px 22px rgba(28,83,137,.055) !important; }
+        .stat-card { transition:transform .2s ease,box-shadow .2s ease !important; }
+        .stat-card:hover { transform:translateY(-2px);box-shadow:0 12px 26px rgba(28,83,137,.09) !important; }
+        .stat-card strong,.hero-number { letter-spacing:-.04em !important; }
+        .section-head h2,.form-intro h2,.report-toolbar h2,.public-heading h2 { color:#123765 !important; font-weight:800 !important; letter-spacing:-.035em !important; }
+        .eyebrow { color:#6682A5 !important; }
+        input,select,textarea,.month-pill,.search,.input-money { border-color:#D4E4F5 !important; background:#FBFDFF !important; color:#17365F !important; border-radius:11px !important; }
+        input:focus,select:focus,textarea:focus { border-color:#4A9DE4 !important; box-shadow:0 0 0 3px rgba(74,157,228,.14) !important; }
+        .primary-btn { background:linear-gradient(105deg,#087BD4,#07529B) !important; border-color:#075BA8 !important; color:#fff !important; border-radius:11px !important; box-shadow:0 6px 15px rgba(7,91,168,.16); }
+        .primary-btn:hover { filter:brightness(1.06); }
+        .outline-light,.cancel-btn,.icon-btn { border-radius:10px !important; }
+        .home-shortcut { border-radius:16px !important; color:#174477 !important; }
+        .home-shortcut-icon { background:#E5F3FF !important; color:#0878D1 !important; border-radius:13px !important; }
+        .mobile-more-panel { border:1px solid #D5E6F8 !important; border-radius:21px !important; background:rgba(255,255,255,.97) !important; box-shadow:0 18px 48px rgba(12,47,88,.20) !important; }
+        .mobile-more-grid>button { border-color:#DCEAF8 !important; background:#F5FAFF !important; color:#174477 !important; }
+        .mobile-more-grid>button svg { color:#0878D1 !important; }
+        .mobile-more-grid>button.active { border-color:#80B9EB !important; background:#E7F3FF !important; color:#0D4E8E !important; }
+        .connection-status { border-color:#D5E6F8 !important; color:#41658D !important; }
+        @media(max-width:800px) {
+          .main { padding:15px 13px 24px !important; }
+          .topbar.apphead { margin:0 0 17px !important; padding:16px 15px !important; border-radius:18px !important; }
+          .topbar.apphead h1 { font-size:clamp(20px,5.7vw,25px) !important; }
+          .hero-card { border-radius:20px !important; }
+          .stat-card,.table-card,.form-card,.public-kpi,.public-breakdown,.report-paper { border-radius:15px !important; }
+        }
+        @media(prefers-reduced-motion:reduce) { .stat-card,.sidebar .nav-item { transition:none !important; } }
   `}</style>
       {mobileMenuOpen && (
   <button
@@ -3702,26 +3765,40 @@ tbody tr:hover { background: #F8FAFC !important; }
   Keluar
 </button></div></div>
       </aside>
+      {mobileMoreOpen && (
+        <>
+          <button type="button" className="mobile-more-backdrop" aria-label="Tutup menu lainnya" onClick={() => setMobileMoreOpen(false)} />
+          <section className="mobile-more-panel" aria-label="Menu lainnya">
+            <div className="mobile-more-heading"><strong>Menu lainnya</strong><button type="button" aria-label="Tutup" onClick={() => setMobileMoreOpen(false)}><X size={19} /></button></div>
+            <div className="mobile-more-grid">
+              <button type="button" className={active === "report" ? "active" : ""} onClick={() => { setActive("report"); setSettingsOpen(false); setMobileMoreOpen(false); }}><FileText size={21}/><span>Laporan warga</span></button>
+              <button type="button" className={active === "public" ? "active" : ""} onClick={() => { setActive("public"); setSettingsOpen(false); setMobileMoreOpen(false); }}><Globe2 size={21}/><span>Ringkasan publik</span></button>
+              <button type="button" className={active === "residents" ? "active" : ""} onClick={() => { setActive("residents"); setSettingsOpen(false); setMobileMoreOpen(false); }}><Users size={21}/><span>Data warga</span></button>
+              <button type="button" className={active === "settings" || settingsOpen ? "active" : ""} onClick={() => { setActive("settings"); setSettingsOpen(true); setMobileMoreOpen(false); }}><Settings2 size={21}/><span>Pengaturan</span></button>
+            </div>
+          </section>
+        </>
+      )}
       <nav
         className="mobile-floating-nav"
         aria-label="Navigasi utama mobile"
-        data-active-index={["overview", "input", "cashflow", "report", "residents"].indexOf(active)}
+        data-active-index={active === "overview" ? 0 : active === "input" ? 1 : active === "cashflow" ? 2 : active === "recap" ? 3 : 4}
       >
         <span className="mobile-nav-indicator" aria-hidden="true" />
-        <button type="button" className={active === "overview" ? "active" : ""} onClick={() => { setActive("overview"); setSettingsOpen(false); setMobileMenuOpen(false); }}>
+        <button type="button" className={active === "overview" && !mobileMoreOpen ? "active" : ""} onClick={() => { setActive("overview"); setSettingsOpen(false); setMobileMenuOpen(false); setMobileMoreOpen(false); }}>
           <Home size={20} /><span>Beranda</span>
         </button>
-        <button type="button" className={active === "input" ? "active" : ""} onClick={() => { setActive("input"); setSettingsOpen(false); setMobileMenuOpen(false); setPaymentPeriod(getPeriodeSekarang()); setBlock(""); setPaymentSubBlock(""); setResident(""); setClean(""); setKas(""); setOther(""); setEditingEntry(null); }}>
+        <button type="button" className={active === "input" && !mobileMoreOpen ? "active" : ""} onClick={() => { setActive("input"); setSettingsOpen(false); setMobileMenuOpen(false); setMobileMoreOpen(false); setPaymentPeriod(getPeriodeSekarang()); setBlock(""); setPaymentSubBlock(""); setResident(""); setClean(""); setKas(""); setOther(""); setEditingEntry(null); }}>
           <ReceiptText size={20} /><span>Bayar</span>
         </button>
-        <button type="button" className={active === "cashflow" ? "active" : ""} onClick={() => { setActive("cashflow"); setSettingsOpen(false); setMobileMenuOpen(false); }}>
+        <button type="button" className={active === "cashflow" && !mobileMoreOpen ? "active" : ""} onClick={() => { setActive("cashflow"); setSettingsOpen(false); setMobileMenuOpen(false); setMobileMoreOpen(false); }}>
           <WalletCards size={20} /><span>Arus kas</span>
         </button>
-        <button type="button" className={active === "report" ? "active" : ""} onClick={() => { setActive("report"); setSettingsOpen(false); setMobileMenuOpen(false); }}>
-          <FileText size={20} /><span>Laporan</span>
+        <button type="button" className={active === "recap" && !mobileMoreOpen ? "active" : ""} onClick={() => { setActive("recap"); setSettingsOpen(false); setMobileMenuOpen(false); setMobileMoreOpen(false); }}>
+          <CalendarDays size={20} /><span>Rekap</span>
         </button>
-        <button type="button" className={active === "residents" ? "active" : ""} onClick={() => { setActive("residents"); setSettingsOpen(false); setMobileMenuOpen(false); }}>
-          <Users size={20} /><span>Warga</span>
+        <button type="button" className={(["report", "public", "residents", "settings"].includes(active) || mobileMoreOpen || settingsOpen) ? "active" : ""} aria-expanded={mobileMoreOpen} onClick={() => { setMobileMoreOpen(!mobileMoreOpen); setMobileMenuOpen(false); }}>
+          <Grid2X2 size={20} /><span>Lainnya</span>
         </button>
       </nav>
       <main className="main">
