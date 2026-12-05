@@ -7,10 +7,20 @@ export default function LoadingScreen({ message = "Menyiapkan data kas Anda..." 
       <div className="auth-loading-glow auth-loading-glow-two" aria-hidden="true" />
       <section className="auth-loading-dialog">
         <div className="auth-loading-logo" aria-hidden="true">
-          <svg className="auth-loading-mark" viewBox="0 0 72 72" role="img" aria-label="Logo Kas Warga">
-            <path d="M17 9v54M17 36 55 9M17 36l38 27" fill="none" stroke="url(#loadingKGradient)" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M37 49c8-10 18-13 27-10-5 10-14 16-27 16-8 0-15-3-20-8" fill="none" stroke="#21BFC5" strokeWidth="5" strokeLinecap="round" />
-            <defs><linearGradient id="loadingKGradient" x1="12" y1="8" x2="60" y2="65" gradientUnits="userSpaceOnUse"><stop stopColor="#1595EE"/><stop offset="1" stopColor="#073E91"/></linearGradient></defs>
+          <span className="auth-loading-aura" />
+          <svg className="auth-loading-mark" viewBox="0 0 88 88" role="img" aria-label="Logo Kas Warga">
+            <defs>
+              <linearGradient id="loadingKGradient" x1="18" y1="10" x2="68" y2="78" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#159BFA" />
+                <stop offset="1" stopColor="#073D91" />
+              </linearGradient>
+              <linearGradient id="loadingAccentGradient" x1="20" y1="58" x2="76" y2="45" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#20D6C5" />
+                <stop offset="1" stopColor="#11A8D8" />
+              </linearGradient>
+            </defs>
+            <path className="auth-loading-k-stroke" d="M24 13V75M24 44 67 13M24 44 67 75" fill="none" stroke="url(#loadingKGradient)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+            <path className="auth-loading-k-swoosh" d="M29 59C42 43 59 39 76 44 68 61 51 69 34 66 27 65 22 62 18 58" fill="none" stroke="url(#loadingAccentGradient)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="auth-loading-orbit auth-loading-orbit-a" />
           <span className="auth-loading-orbit auth-loading-orbit-b" />

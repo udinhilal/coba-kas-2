@@ -118,3 +118,79 @@
 .auth-loading-wave{position:absolute;z-index:1;left:-5%;width:110%;height:100px;border-radius:50% 50% 0 0;pointer-events:none}.auth-loading-wave-back{bottom:-68px;background:linear-gradient(100deg,#6fc7e9aa,#0b5eb9);transform:rotate(-3deg)}.auth-loading-wave-front{bottom:-84px;background:linear-gradient(100deg,#26c8b4,#0872c9 55%,#063c83);transform:rotate(2deg)}
 @keyframes authLoadingFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.025)}}@keyframes authLoadingOrbit{from{rotate:0deg}to{rotate:360deg}}@keyframes authLoadingProgress{0%{transform:translateX(-110%)}55%{transform:translateX(100%)}100%{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.auth-loading-dialog,.auth-loading-mark,.auth-loading-orbit,.auth-loading-orbit-b,.auth-loading-spark,.auth-loading-status-dot,.auth-loading-track span{animation:none!important}}
+
+
+/* FINAL OVERRIDE — logo pemeriksaan sesi benar-benar transparan, tanpa tile/kotak */
+.auth-loading-logo,
+.auth-loading-mark,
+.auth-loading-mark * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.auth-loading-logo {
+  isolation: isolate;
+  width: 94px !important;
+  height: 94px !important;
+  margin: 0 auto 15px !important;
+  overflow: visible !important;
+}
+.auth-loading-aura {
+  position: absolute;
+  z-index: 0;
+  inset: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52,177,255,.22) 0%, rgba(74,202,239,.10) 42%, transparent 73%) !important;
+  filter: blur(5px);
+  animation: authLogoAura 2.4s ease-in-out infinite;
+}
+.auth-loading-mark {
+  z-index: 2 !important;
+  width: 74px !important;
+  height: 74px !important;
+  overflow: visible !important;
+  filter: drop-shadow(0 5px 9px rgba(8,105,190,.24)) !important;
+  animation: authLoadingFloat 2.2s ease-in-out infinite !important;
+}
+.auth-loading-k-stroke {
+  stroke-dasharray: 190;
+  stroke-dashoffset: 0;
+  animation: authKDraw 2.8s ease-in-out infinite;
+}
+.auth-loading-k-swoosh {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 0;
+  animation: authSwoosh 2.8s ease-in-out infinite;
+}
+.auth-loading-orbit {
+  z-index: 1;
+  inset: 4px !important;
+  border: 1.5px solid rgba(38,153,226,.48) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  transform: rotate(-24deg) scaleX(1.28);
+  animation: authLoadingOrbit 4.2s linear infinite !important;
+}
+.auth-loading-orbit-b {
+  inset: 13px !important;
+  border-color: rgba(31,199,192,.55) !important;
+  transform: rotate(28deg) scaleX(1.3);
+  animation-duration: 5.3s !important;
+  animation-direction: reverse !important;
+}
+.auth-loading-spark {
+  z-index: 4;
+  right: 4px !important;
+  top: 13px !important;
+  background: #fff !important;
+  box-shadow: 0 0 7px 3px #fff, 0 0 19px 7px rgba(68,190,255,.8) !important;
+}
+@keyframes authLogoAura { 0%,100% { opacity:.55; transform:scale(.92); } 50% { opacity:1; transform:scale(1.12); } }
+@keyframes authKDraw { 0%,100% { stroke-dashoffset:0; } 45% { stroke-dashoffset:0; } 65% { stroke-dashoffset:18; } }
+@keyframes authSwoosh { 0%,100% { stroke-dashoffset:18; opacity:.75; } 45%,70% { stroke-dashoffset:0; opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+  .auth-loading-aura,.auth-loading-mark,.auth-loading-k-stroke,.auth-loading-k-swoosh { animation:none !important; }
+}
