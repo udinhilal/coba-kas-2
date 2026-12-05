@@ -3833,6 +3833,63 @@ tbody tr:hover { background: #F8FAFC !important; }
           }
         }
 
+
+        /* FINAL V4: near edge-to-edge header, compact height, safe inner content */
+        .topbar.apphead {
+          box-sizing: border-box !important;
+          width: calc(100vw - 16px) !important;
+          max-width: none !important;
+          margin-left: calc(50% - 50vw + 8px) !important;
+          margin-right: 0 !important;
+          min-height: 92px !important;
+          height: 92px !important;
+          padding: 9px 76px 9px 24px !important;
+          border-radius: 0 0 22px 22px !important;
+        }
+        .topbar.apphead .apphead-copy {
+          flex: 0 1 58% !important;
+          width: 58% !important;
+          max-width: 58% !important;
+          min-width: 0 !important;
+          margin: 0 !important;
+          transform: none !important;
+        }
+        .topbar.apphead .apphead-copy .eyebrow {
+          font-size: 8.5px !important;
+          line-height: 1.2 !important;
+          margin-bottom: 4px !important;
+        }
+        .topbar.apphead .apphead-copy h1 {
+          font-size: clamp(18px, 4.8vw, 21px) !important;
+          line-height: 1.08 !important;
+          margin: 0 !important;
+        }
+        .topbar.apphead .apphead-landscape {
+          right: 70px !important;
+          width: 34% !important;
+          height: 68% !important;
+        }
+        .topbar.apphead .apphead-logout {
+          top: 10px !important;
+          right: 16px !important;
+          width: 38px !important;
+          height: 38px !important;
+        }
+        @media (max-width: 380px) {
+          .topbar.apphead {
+            width: calc(100vw - 12px) !important;
+            margin-left: calc(50% - 50vw + 6px) !important;
+            min-height: 88px !important;
+            height: 88px !important;
+            padding: 8px 68px 8px 19px !important;
+          }
+          .topbar.apphead .apphead-copy { flex-basis: 60% !important; width: 60% !important; max-width: 60% !important; }
+          .topbar.apphead .apphead-copy .eyebrow { font-size: 8px !important; }
+          .topbar.apphead .apphead-copy h1 { font-size: 18px !important; }
+          .topbar.apphead .apphead-landscape { right: 61px !important; width: 33% !important; height: 65% !important; }
+          .topbar.apphead .apphead-logout { top: 9px !important; right: 12px !important; width: 36px !important; height: 36px !important; }
+        }
+
   `}</style>
       {mobileMenuOpen && (
   <button
