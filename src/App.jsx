@@ -4045,6 +4045,23 @@ tbody tr:hover { background: #F8FAFC !important; }
     height: 100% !important;
     max-height: none !important;
     z-index: 2 !important;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(173, 216, 230, 0.20) 12%,
+        rgba(173, 216, 230, 0.65) 28%,
+        rgba(173, 216, 230, 1) 48%,
+        #fff 100%
+    ) !important;
+
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(173, 216, 230, 0.20) 12%,
+        rgba(173, 216, 230, 0.65) 28%,
+        rgba(173, 216, 230, 1) 48%,
+        #fff 100%
+    ) !important;
   }
 
   /* Tombol keluar tetap memiliki jarak aman */
