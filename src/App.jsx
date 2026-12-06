@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Grid2X2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
 import * as XLSX from "xlsx";
-import "./styles.css";
+import "./styles_navbar_kaswarga.css";
 
 const formatTanggalIndonesia = (date = new Date()) =>
   new Intl.DateTimeFormat("id-ID", {
@@ -4218,7 +4218,7 @@ tbody tr:hover { background: #F8FAFC !important; }
         </>
       )}
       <nav
-        className="mobile-floating-nav"
+        className="mobile-floating-nav apple-style"
         aria-label="Navigasi utama mobile"
         data-active-index={active === "overview" ? 0 : active === "input" ? 1 : active === "cashflow" ? 2 : active === "recap" ? 3 : 4}
       >

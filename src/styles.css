@@ -3968,3 +3968,210 @@ button:focus-visible, .nav-item:focus-visible,
   .topbar.apphead .apphead-landscape { width:58% !important; height:100% !important; }
   .topbar.apphead .apphead-logout { right:19px !important; }
 }
+
+
+/* =========================================================
+   APPLE-STYLE FLOATING NAVBAR — Kas Warga
+   Mengadaptasi navbar pill pada video: glass surface,
+   ikon minimal, active tile terangkat, dan dot indikator.
+   ========================================================= */
+@media screen and (max-width: 800px) {
+  .mobile-floating-nav.apple-style {
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: translateX(-50%) !important;
+    width: min(440px, calc(100% - 30px)) !important;
+    height: 66px !important;
+    min-height: 66px !important;
+    padding: 7px 9px !important;
+    gap: 3px !important;
+    justify-content: space-between !important;
+    border: 1px solid rgba(255,255,255,.82) !important;
+    border-radius: 22px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(239,246,255,.91)) !important;
+    box-shadow:
+      0 12px 30px rgba(16,47,96,.15),
+      0 3px 9px rgba(16,47,96,.08),
+      inset 0 1px 0 rgba(255,255,255,.98) !important;
+    overflow: visible !important;
+    isolation: isolate;
+    backdrop-filter: blur(18px) saturate(1.35) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
+  }
+
+  .mobile-floating-nav.apple-style .mobile-nav-indicator {
+    top: auto !important;
+    bottom: 5px !important;
+    left: 0 !important;
+    width: 5px !important;
+    height: 5px !important;
+    border-radius: 50% !important;
+    background: #102F60 !important;
+    box-shadow: 0 1px 5px rgba(16,47,96,.28) !important;
+    opacity: 1 !important;
+    transform: translateX(calc((100vw - 30px) / 10)) !important;
+    transition: transform .42s cubic-bezier(.2,.8,.2,1) !important;
+  }
+  .mobile-floating-nav.apple-style[data-active-index="0"] .mobile-nav-indicator {
+    left: 10% !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-floating-nav.apple-style[data-active-index="1"] .mobile-nav-indicator {
+    left: 30% !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-floating-nav.apple-style[data-active-index="2"] .mobile-nav-indicator {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-floating-nav.apple-style[data-active-index="3"] .mobile-nav-indicator {
+    left: 70% !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-floating-nav.apple-style[data-active-index="4"] .mobile-nav-indicator {
+    left: 90% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .mobile-floating-nav.apple-style > button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 49px !important;
+    height: 49px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 15px !important;
+    background: transparent !important;
+    color: #526780 !important;
+    transition:
+      background .28s cubic-bezier(.2,.8,.2,1),
+      border-color .28s ease,
+      box-shadow .28s ease,
+      transform .28s cubic-bezier(.2,.8,.2,1),
+      color .2s ease !important;
+  }
+  .mobile-floating-nav.apple-style > button > span {
+    display: none !important;
+  }
+  .mobile-floating-nav.apple-style > button svg {
+    width: 21px !important;
+    height: 21px !important;
+    color: currentColor !important;
+    stroke-width: 1.9 !important;
+    filter: none !important;
+    animation: none !important;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), color .2s ease !important;
+  }
+  .mobile-floating-nav.apple-style > button.active {
+    transform: translateY(-3px) !important;
+    border-color: rgba(255,255,255,.98) !important;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F5F9FF 100%) !important;
+    color: #0D3264 !important;
+    box-shadow:
+      0 5px 12px rgba(16,47,96,.14),
+      0 1px 3px rgba(16,47,96,.08),
+      inset 0 1px 0 #FFFFFF !important;
+  }
+  .mobile-floating-nav.apple-style > button.active::before {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
+  }
+  .mobile-floating-nav.apple-style > button.active svg {
+    color: #0D3264 !important;
+    stroke-width: 2.25 !important;
+    transform: scale(1.04) !important;
+    filter: drop-shadow(0 1px 1px rgba(13,50,100,.12)) !important;
+    animation: none !important;
+  }
+  /* Pemisah halus sebelum akses menu tambahan, seperti referensi video. */
+  .mobile-floating-nav.apple-style > button:last-of-type {
+    margin-left: 7px !important;
+    position: relative !important;
+  }
+  .mobile-floating-nav.apple-style > button:last-of-type::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 10px;
+    width: 1px;
+    height: 29px;
+    background: linear-gradient(180deg, transparent, #CBD8E8 18%, #CBD8E8 82%, transparent);
+    pointer-events: none;
+  }
+  .mobile-floating-nav.apple-style > button:active {
+    transform: scale(.94) !important;
+  }
+  .app-shell {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .mobile-more-panel {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+@media screen and (max-width: 380px) {
+  .mobile-floating-nav.apple-style {
+    width: calc(100% - 22px) !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+  .mobile-floating-nav.apple-style > button svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-floating-nav.apple-style,
+  .mobile-floating-nav.apple-style > button,
+  .mobile-floating-nav.apple-style > button svg,
+  .mobile-floating-nav.apple-style .mobile-nav-indicator {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  .mobile-floating-nav.apple-style { display: none !important; }
+}
+
+
+
+/* =========================================================
+   NAVBAR — warna diselaraskan dengan tema Navy Blue Kas Warga
+   ========================================================= */
+@media screen and (max-width: 800px) {
+  .mobile-floating-nav.apple-style {
+    border-color: rgba(190, 211, 235, .92) !important;
+    background: linear-gradient(180deg,
+      rgba(239, 247, 255, .97) 0%,
+      rgba(220, 235, 250, .96) 100%) !important;
+    box-shadow:
+      0 12px 30px rgba(16, 42, 67, .18),
+      0 3px 9px rgba(23, 59, 101, .10),
+      inset 0 1px 0 rgba(255, 255, 255, .96) !important;
+  }
+  .mobile-floating-nav.apple-style > button {
+    color: #607B99 !important;
+  }
+  .mobile-floating-nav.apple-style > button.active {
+    border-color: rgba(255, 255, 255, .98) !important;
+    background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FF 100%) !important;
+    color: #173B65 !important;
+    box-shadow:
+      0 5px 13px rgba(16, 42, 67, .16),
+      0 1px 3px rgba(16, 42, 67, .08),
+      inset 0 1px 0 #FFFFFF !important;
+  }
+  .mobile-floating-nav.apple-style > button.active svg {
+    color: #173B65 !important;
+    filter: drop-shadow(0 1px 1px rgba(23, 59, 101, .14)) !important;
+  }
+  .mobile-floating-nav.apple-style .mobile-nav-indicator {
+    background: #245789 !important;
+    box-shadow: 0 1px 6px rgba(36, 87, 137, .34) !important;
+  }
+  .mobile-floating-nav.apple-style > button:last-of-type::after {
+    background: linear-gradient(180deg, transparent, #B8CDE3 18%, #B8CDE3 82%, transparent) !important;
+  }
+}
