@@ -4039,7 +4039,7 @@ tbody tr:hover { background: #F8FAFC !important; }
 
   /* Ilustrasi rumah tetap proporsional */
   .topbar.apphead .apphead-landscape {
-    right: 70px !important;
+    right: 13px !important;
     bottom: 0 !important;
     width: 34% !important;
     height: 100% !important;
@@ -4067,7 +4067,7 @@ tbody tr:hover { background: #F8FAFC !important; }
   }
 
   .topbar.apphead .apphead-landscape {
-    right: 61px !important;
+    right: 20px !important;
     width: 33% !important;
   }
 
