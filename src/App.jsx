@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Grid2X2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
 import * as XLSX from "xlsx";
-import "./styles_navbar_kaswarga.css";
+import "./styles.css";
 
 const formatTanggalIndonesia = (date = new Date()) =>
   new Intl.DateTimeFormat("id-ID", {
@@ -4093,97 +4093,6 @@ tbody tr:hover { background: #F8FAFC !important; }
   }
 
 }
-
-/* ==========================================
-   APPHEADER FINAL V6
-   SILUET RUMAH GESER KE KANAN
-   MASKING LEBIH HALUS TANPA GARIS PEMISAH
-========================================== */
-
-@media screen and (max-width: 800px) {
-
-  .topbar.apphead {
-    position: relative !important;
-    overflow: hidden !important;
-
-    /* Satu latar belakang utuh, tanpa bidang terpisah */
-    background:
-      linear-gradient(
-        112deg,
-        #063B78 0%,
-        #075DB4 50%,
-        #0B8BD2 100%
-      ) !important;
-  }
-
-  /* Hilangkan elemen geometris yang berpotensi
-     membentuk garis pemisah vertikal */
-  .topbar.apphead::before {
-    pointer-events: none !important;
-  }
-
-  /* Ilustrasi rumah memenuhi sisi kanan */
-  .topbar.apphead .apphead-landscape {
-    position: absolute !important;
-
-    right: -4px !important;
-    bottom: 0 !important;
-
-    width: 62% !important;
-    height: 100% !important;
-
-    max-width: none !important;
-
-    z-index: 2 !important;
-    opacity: .92 !important;
-
-    filter: none !important;
-
-    /* Masking transparan dari kiri ke kanan */
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(0,0,0,.15) 12%,
-      rgba(0,0,0,.45) 23%,
-      rgba(0,0,0,.78) 34%,
-      #000 45%,
-      #000 100%
-    ) !important;
-
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(0,0,0,.15) 12%,
-      rgba(0,0,0,.45) 23%,
-      rgba(0,0,0,.78) 34%,
-      #000 45%,
-      #000 100%
-    ) !important;
-  }
-
-  .topbar.apphead .apphead-landscape svg {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  /* Tombol keluar tetap di atas ilustrasi */
-  .topbar.apphead .apphead-logout {
-    z-index: 6 !important;
-    right: 16px !important;
-  }
-
-}
-
-/* HP layar kecil */
-@media screen and (max-width: 380px) {
-
-  .topbar.apphead .apphead-landscape {
-    width: 61% !important;
-    right: -4px !important;
-  }
-
-}
   `}</style>
       {mobileMenuOpen && (
   <button
@@ -4218,7 +4127,7 @@ tbody tr:hover { background: #F8FAFC !important; }
         </>
       )}
       <nav
-        className="mobile-floating-nav apple-style"
+        className="mobile-floating-nav"
         aria-label="Navigasi utama mobile"
         data-active-index={active === "overview" ? 0 : active === "input" ? 1 : active === "cashflow" ? 2 : active === "recap" ? 3 : 4}
       >
