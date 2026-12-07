@@ -4093,6 +4093,19 @@ tbody tr:hover { background: #F8FAFC !important; }
   }
 
 }
+/* AppHead tidak ikut tercetak saat ekspor PDF */
+@media print {
+  body main.main > header.topbar.apphead {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+}
   `}</style>
       {mobileMenuOpen && (
   <button
