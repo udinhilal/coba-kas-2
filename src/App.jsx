@@ -4106,6 +4106,18 @@ tbody tr:hover { background: #F8FAFC !important; }
     overflow: hidden !important;
   }
 }
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .app-shell {
+    padding: 7mm !important;
+    box-sizing: border-box !important;
+    background: #FFFFFF !important;
+  }
+}
   `}</style>
       {mobileMenuOpen && (
   <button
