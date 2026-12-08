@@ -407,6 +407,91 @@ export default function App({ user, onSignOut }) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const fileInput = { current: null };
 
+  // Menutup dialog paling atas sebelum navigasi berpindah halaman.
+  // Dialog detail transaksi memakai aria-modal dan tombol penutup masing-masing.
+  const closeTopmostDialogForBack = () => {
+    const dialogs = Array.from(document.querySelectorAll('[aria-modal="true"]'))
+      .filter((element) => element.getClientRects().length > 0);
+    const topDialog = dialogs[dialogs.length - 1];
+    if (!topDialog) return false;
+
+    const closeButton = topDialog.querySelector(
+      'button[aria-label*="tutup" i], button[aria-label*="close" i], ' +
+      'button[title*="tutup" i], .payment-preview-close, .payment-detail-close, ' +
+      '.cashflow-detail-close, button.cancel-btn'
+    );
+
+    if (closeButton && !closeButton.disabled) {
+      closeButton.click();
+      return true;
+    }
+
+    const dismissButton = Array.from(topDialog.querySelectorAll('button')).find((button) =>
+      /^(tutup|mengerti|batal|kembali|close)$/i.test((button.textContent || '').trim())
+    );
+    if (dismissButton) dismissButton.click();
+
+    // Jangan meneruskan Back ke halaman di belakang dialog, meskipun dialog
+    // tertentu tidak menyediakan tombol tutup yang dikenali.
+    return true;
+  };
+
+  // Satu aturan Back untuk tombol Android dan gestur Back dari tepi layar.
+  const handleAppBack = () => {
+    // Konfirmasi yang sedang terbuka harus ditutup/dibatalkan lebih dahulu.
+    if (confirmDialog) {
+      if (!confirmClosing) closeConfirmDialog(false);
+      return;
+    }
+
+    // Tutup panel navigasi mobile sebelum meninggalkan halaman.
+    if (mobileMoreOpen) {
+      setMobileMoreOpen(false);
+      return;
+    }
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+      return;
+    }
+
+    // Contoh: Beranda > Rekap > Detail transaksi > Back = kembali ke Rekap.
+    if (closeTopmostDialogForBack()) return;
+
+    // Semua menu utama kembali langsung ke Beranda; tidak menumpuk riwayat menu.
+    if (settingsOpen || active !== 'overview') {
+      setSettingsOpen(false);
+      setMobileMoreOpen(false);
+      setMobileMenuOpen(false);
+      setActive('overview');
+      return;
+    }
+
+    // Back di Beranda meminta konfirmasi. Aplikasi hanya ditutup setelah
+    // pengguna memilih tombol konfirmasi pada dialog yang sudah ada.
+    requestConfirmation('Apakah Anda yakin ingin keluar dari aplikasi?', () => {
+      const androidBridge = window.KasWargaAndroid;
+      if (androidBridge && typeof androidBridge.exitApp === 'function') {
+        androidBridge.exitApp();
+      } else {
+        setNotice('Perintah keluar aplikasi hanya tersedia pada aplikasi Android.');
+        window.setTimeout(() => setNotice(''), 2600);
+      }
+    });
+  };
+
+  useEffect(() => {
+    const onAndroidBack = () => handleAppBack();
+    window.addEventListener('kaswarga:android-back', onAndroidBack);
+    return () => window.removeEventListener('kaswarga:android-back', onAndroidBack);
+  }, [
+    active,
+    confirmDialog,
+    confirmClosing,
+    mobileMoreOpen,
+    mobileMenuOpen,
+    settingsOpen,
+  ]);
+
   useEffect(() => {
     const online = () => { setIsOnline(true); const now = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }); localStorage.setItem("kas-warga-rt-last-sync", now); setLastSync(now); setNotice("Sinkronisasi otomatis selesai"); setTimeout(() => setNotice(""), 2200); }; const offline = () => setIsOnline(false);
     window.addEventListener("online", online); window.addEventListener("offline", offline);
