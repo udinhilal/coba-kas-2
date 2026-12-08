@@ -4066,7 +4066,7 @@ button:focus-visible, .nav-item:focus-visible,
   .topbar.apphead {
     position: -webkit-sticky !important;
     position: sticky !important;
-    top: env(safe-area-inset-top, 0px) !important;
+    top: 0 !important;
     z-index: 1050 !important;
     align-self: flex-start !important;
     flex-shrink: 0 !important;

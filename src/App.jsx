@@ -4262,6 +4262,33 @@ tbody tr:hover { background: #F8FAFC !important; }
     table-layout: fixed !important;
   }
 }
+
+
+        /* =====================================================
+           FINAL FIX: APPHEAD STICKY DI MOBILE
+           Harus diletakkan paling akhir karena style sebelumnya
+           menetapkan .topbar.apphead position: relative !important.
+           ===================================================== */
+        @media screen and (max-width: 800px) {
+          .app-shell,
+          .main {
+            overflow: visible !important;
+          }
+
+          .topbar.apphead {
+            position: -webkit-sticky !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1050 !important;
+            align-self: stretch !important;
+            flex-shrink: 0 !important;
+            margin-top: 0 !important;
+            transform: none !important;
+            box-shadow:
+              0 7px 18px rgba(8, 40, 78, 0.13),
+              0 1px 0 rgba(255, 255, 255, 0.16) inset !important;
+          }
+        }
   `}</style>
       {mobileMenuOpen && (
   <button
