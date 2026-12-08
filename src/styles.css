@@ -3968,3 +3968,82 @@ button:focus-visible, .nav-item:focus-visible,
   .topbar.apphead .apphead-landscape { width:58% !important; height:100% !important; }
   .topbar.apphead .apphead-logout { right:19px !important; }
 }
+
+/* ================================================
+   NAVBAR KAS WARGA — SOFT BLUE HALO
+   Efek cahaya ikon aktif lebih lembut dan elegan
+   ================================================ */
+
+@media screen and (max-width: 800px) {
+
+  /* Sorotan cahaya menyebar seperti halo */
+  .mobile-floating-nav > button.active::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -5px;
+    left: 50%;
+
+    width: 76px;
+    height: 52px;
+
+    transform: translateX(-50%);
+    pointer-events: none;
+
+    background: radial-gradient(
+      ellipse 65% 75% at 50% 30%,
+      rgba(191, 219, 254, .25) 0%,
+      rgba(125, 211, 252, .15) 42%,
+      rgba(96, 165, 250, .05) 72%,
+      transparent 100%
+    );
+
+    /* Tidak menggunakan bentuk sorotan segitiga */
+    clip-path: none;
+
+    filter: blur(10px);
+    opacity: .62;
+
+    animation: nav-soft-halo 3.8s ease-in-out infinite;
+  }
+
+  /* Posisi ikon aktif lebih natural */
+  .mobile-floating-nav > button.active svg {
+    color: #FFFFFF !important;
+    stroke-width: 2.25;
+
+    transform: translateY(-1px) scale(1.06);
+
+    /* Cahaya tipis di sekitar ikon */
+    filter:
+      drop-shadow(0 0 2px rgba(255,255,255,.38))
+      drop-shadow(0 0 6px rgba(125,211,252,.34));
+
+    animation: nav-soft-icon-glow 3.8s ease-in-out infinite;
+  }
+
+  /* Napas cahaya yang perlahan */
+  @keyframes nav-soft-halo {
+    0%, 100% {
+      opacity: .42;
+    }
+
+    50% {
+      opacity: .68;
+    }
+  }
+
+  @keyframes nav-soft-icon-glow {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 2px rgba(255,255,255,.28))
+        drop-shadow(0 0 5px rgba(125,211,252,.25));
+    }
+
+    50% {
+      filter:
+        drop-shadow(0 0 3px rgba(255,255,255,.42))
+        drop-shadow(0 0 8px rgba(125,211,252,.40));
+    }
+  }
+}
