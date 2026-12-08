@@ -4047,3 +4047,34 @@ button:focus-visible, .nav-item:focus-visible,
     }
   }
 }
+
+
+/* =====================================================
+   KAS WARGA — STICKY APPHEAD MOBILE
+   AppHead tetap terlihat saat konten halaman di-scroll.
+   Desktop dan fungsi navigasi tidak diubah.
+   ===================================================== */
+@media screen and (max-width: 800px) {
+  /* Penting: overflow:hidden pada .main membuat sticky
+     mengacu ke container yang salah. Kembalikan overflow
+     agar scroll tetap terjadi pada halaman/viewport. */
+  .app-shell,
+  .main {
+    overflow: visible !important;
+  }
+
+  .topbar.apphead {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: env(safe-area-inset-top, 0px) !important;
+    z-index: 1050 !important;
+    align-self: flex-start !important;
+    flex-shrink: 0 !important;
+    margin-top: 0 !important;
+    /* Bayangan tipis memisahkan header dari konten saat menempel */
+    box-shadow:
+      0 7px 18px rgba(8, 40, 78, 0.13),
+      0 1px 0 rgba(255, 255, 255, 0.16) inset !important;
+    will-change: auto;
+  }
+}
