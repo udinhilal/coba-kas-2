@@ -4078,3 +4078,55 @@ button:focus-visible, .nav-item:focus-visible,
     will-change: auto;
   }
 }
+
+
+/* REKAP PAGE: sejajarkan kontrol periode dan tombol ekspor pertama pada mobile */
+@media screen and (max-width: 760px) {
+  .recap-page .recap-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: end !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  /* Baris pertama: filter bulan dan Ekspor Excel memiliki lebar seimbang. */
+  .recap-page .recap-actions > .recap-period-label {
+    width: auto !important;
+    min-width: 0 !important;
+    align-self: end !important;
+  }
+
+  .recap-page .recap-actions > .recap-period-label .recap-period-select {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Semua tombol ekspor dibuat sama lebar dan tinggi. PDF/JPG mengisi baris kedua. */
+  .recap-page .recap-actions > .outline-light {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    box-sizing: border-box !important;
+    padding: 0 7px !important;
+    gap: 6px !important;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+
+  .recap-page .recap-actions > .outline-light svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex: 0 0 auto !important;
+  }
+}

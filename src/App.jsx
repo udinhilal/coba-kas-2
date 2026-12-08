@@ -1,5 +1,5 @@
 // Pinned subject: simple RT finance app for a neighborhood treasurer. Plan: warm paper ledger meets modern utility, with terracotta as the one owned accent, a fast entry flow, and monthly recaps that make cash movement obvious.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Grid2X2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
 import * as XLSX from "xlsx";
@@ -315,7 +315,30 @@ export default function App({ user, onSignOut }) {
     user?.user_metadata?.name?.trim() ||
     user?.email?.split("@")[0] ||
     "Pengelola";
-  const [active, setActive] = useState("overview");
+  // Setiap menu menyimpan posisi scroll-nya sendiri.
+  // Saat berpindah menu, halaman tujuan kembali ke posisi scroll miliknya,
+  // bukan mewarisi posisi scroll dari menu sebelumnya.
+  const [active, setActiveState] = useState("overview");
+  const activeMenuRef = useRef("overview");
+  const menuScrollPositionsRef = useRef({ overview: 0 });
+  const getCurrentPageScroll = () =>
+    window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  const setActive = (nextActive) => {
+    const currentActive = activeMenuRef.current;
+    const resolvedNext = typeof nextActive === "function" ? nextActive(currentActive) : nextActive;
+    if (resolvedNext !== currentActive) {
+      menuScrollPositionsRef.current[currentActive] = getCurrentPageScroll();
+      activeMenuRef.current = resolvedNext;
+      setActiveState(resolvedNext);
+    }
+  };
+  useLayoutEffect(() => {
+    activeMenuRef.current = active;
+    const targetScroll = menuScrollPositionsRef.current[active] ?? 0;
+    // Pemulihan dilakukan langsung sebelum browser menggambar halaman baru.
+    window.scrollTo(0, targetScroll);
+  }, [active]);
+
   const signOutStarted = useRef(false);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [lastSync, setLastSync] = useState(() => localStorage.getItem("kas-warga-rt-last-sync") || "Belum disinkronkan");
