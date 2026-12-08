@@ -4118,6 +4118,150 @@ tbody tr:hover { background: #F8FAFC !important; }
     background: #FFFFFF !important;
   }
 }
+
+/* =====================================================
+   FINAL FIX CETAK PDF KAS WARGA
+   Hilangkan bingkai luar dan bidang biru laporan
+   Margin 7 mm - A4 Portrait
+   ===================================================== */
+
+@media print {
+
+  /* 1. Paksa seluruh halaman menjadi putih */
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* 2. Hilangkan latar dan bingkai luar aplikasi */
+  html body #root .app-shell {
+    display: block !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 7mm !important;
+
+    box-sizing: border-box !important;
+
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+
+    filter: none !important;
+  }
+
+  /* 3. Area utama laporan */
+  html body #root .main {
+    display: block !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: #FFFFFF !important;
+    background-image: none !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* 4. Pembungkus halaman rekap */
+  html body #root .content.recap-page {
+    display: block !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    box-sizing: border-box !important;
+
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* 5. Hilangkan bingkai dan bidang pada judul rekap */
+  html body #root .recap-page .recap-banner {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* 6. Hilangkan bingkai luar tabel pembayaran */
+  html body #root .recap-page .recap-payment-card {
+    background: #FFFFFF !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* 7. Hilangkan dekorasi pembungkus */
+  .app-shell::before,
+  .app-shell::after,
+  .main::before,
+  .main::after,
+  .recap-page::before,
+  .recap-page::after {
+    content: none !important;
+    display: none !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* 8. Tabel tetap memenuhi lebar area laporan */
+  html body #root .recap-page .recap-payment-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+}
   `}</style>
       {mobileMenuOpen && (
   <button
