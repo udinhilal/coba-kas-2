@@ -4312,6 +4312,127 @@ tbody tr:hover { background: #F8FAFC !important; }
               0 1px 0 rgba(255, 255, 255, 0.16) inset !important;
           }
         }
+
+
+        /* =====================================================
+           PERBAIKAN FINAL REKAP LAPORAN MOBILE
+           Baris 1: Filter bulan | Ekspor Excel
+           Baris 2: Ekspor PDF   | Ekspor JPG HD
+           Ditulis paling akhir di style internal App.jsx agar
+           tidak ditimpa aturan layout lama.
+           ===================================================== */
+        @media screen and (max-width: 760px) {
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+            grid-template-rows: auto auto !important;
+            grid-auto-flow: row !important;
+            align-items: end !important;
+            justify-items: stretch !important;
+            column-gap: 9px !important;
+            row-gap: 9px !important;
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > .recap-period-label {
+            grid-column: 1 !important;
+            grid-row: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            justify-content: flex-end !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            flex: none !important;
+            align-self: end !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > .recap-period-label .recap-period-select {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > .recap-period-label .themed-dropdown-trigger {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            box-sizing: border-box !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > button:nth-of-type(1) {
+            grid-column: 2 !important;
+            grid-row: 1 !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > button:nth-of-type(2) {
+            grid-column: 1 !important;
+            grid-row: 2 !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > button:nth-of-type(3) {
+            grid-column: 2 !important;
+            grid-row: 2 !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > button {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            margin: 0 !important;
+            padding: 0 6px !important;
+            box-sizing: border-box !important;
+            gap: 5px !important;
+            font-size: clamp(10px, 2.8vw, 12px) !important;
+            line-height: 1.15 !important;
+            white-space: nowrap !important;
+            text-align: center !important;
+          }
+
+          html body #root .app-shell .content.recap-page .recap-banner .recap-actions > button svg {
+            width: 14px !important;
+            height: 14px !important;
+            flex: 0 0 14px !important;
+          }
+        }
+
+        /* Bayangan hitam tipis di batas bawah AppHead sticky.
+           Konten bergulir terlihat masuk ke belakang header. */
+        @media screen and (max-width: 800px) {
+          html body #root .app-shell .main .topbar.apphead {
+            position: -webkit-sticky !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1050 !important;
+            background-clip: padding-box !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.10) !important;
+            box-shadow:
+              0 4px 10px rgba(0, 0, 0, 0.22),
+              0 1px 2px rgba(0, 0, 0, 0.12),
+              0 1px 0 rgba(255, 255, 255, 0.14) inset !important;
+          }
+        }
+
   `}</style>
       {mobileMenuOpen && (
   <button
