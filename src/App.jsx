@@ -4518,6 +4518,150 @@ tbody tr:hover { background: #F8FAFC !important; }
           }
         }
 
+
+/* =====================================================
+   KAS WARGA — APPHEAD RIGHT-EDGE SILHOUETTE + SOFT GLASS LOGOUT
+   Fokus tampilan mobile. Tidak mengubah struktur/aksi React.
+   ===================================================== */
+
+/* Tombol keluar menyatu dengan palet biru AppHead, tetap jelas sebagai tombol. */
+html body #root .app-shell .main .topbar.apphead .apphead-logout {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(216, 244, 255, .58) !important;
+  border-radius: 14px !important;
+  color: #F1FAFF !important;
+  -webkit-text-fill-color: #F1FAFF !important;
+  background: linear-gradient(
+    145deg,
+    rgba(232, 249, 255, .27) 0%,
+    rgba(91, 181, 231, .19) 48%,
+    rgba(5, 76, 145, .30) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(145%) !important;
+  backdrop-filter: blur(10px) saturate(145%) !important;
+  box-shadow:
+    0 6px 17px rgba(0, 31, 78, .22),
+    0 1px 0 rgba(255, 255, 255, .24) inset,
+    0 -1px 0 rgba(2, 49, 103, .10) inset !important;
+  cursor: pointer !important;
+  transition:
+    transform .18s ease,
+    border-color .18s ease,
+    background .18s ease,
+    box-shadow .18s ease !important;
+}
+
+html body #root .app-shell .main .topbar.apphead .apphead-logout svg {
+  width: 19px !important;
+  height: 19px !important;
+  color: #F1FAFF !important;
+  stroke: currentColor !important;
+  filter: drop-shadow(0 1px 3px rgba(0, 35, 80, .26)) !important;
+}
+
+html body #root .app-shell .main .topbar.apphead .apphead-logout:hover {
+  border-color: rgba(235, 250, 255, .82) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(242, 252, 255, .36) 0%,
+    rgba(113, 203, 246, .25) 52%,
+    rgba(7, 91, 164, .34) 100%
+  ) !important;
+  box-shadow:
+    0 8px 20px rgba(0, 31, 78, .25),
+    0 1px 0 rgba(255, 255, 255, .30) inset !important;
+}
+
+html body #root .app-shell .main .topbar.apphead .apphead-logout:active {
+  transform: scale(.94) !important;
+}
+
+html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
+  outline: 2px solid rgba(225, 247, 255, .92) !important;
+  outline-offset: 3px !important;
+}
+
+@media screen and (max-width: 800px) {
+  /* Lebarkan lanskap dan dorong sedikit melewati tepi kanan.
+     overflow:hidden pada AppHead memotong bagian yang melewati layar dengan rapi. */
+  html body #root .app-shell .main .topbar.apphead .apphead-landscape {
+    position: absolute !important;
+    right: -10px !important;
+    bottom: 0 !important;
+    width: 63% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 2 !important;
+    opacity: .94 !important;
+    pointer-events: none !important;
+    transform: none !important;
+    /* Masking halus: sisi kiri memudar ke biru AppHead, sisi kanan tetap utuh. */
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(255, 255, 255, .20) 8%,
+      rgba(255, 255, 255, .62) 20%,
+      #fff 34%,
+      #fff 100%
+    ) !important;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(255, 255, 255, .20) 8%,
+      rgba(255, 255, 255, .62) 20%,
+      #fff 34%,
+      #fff 100%
+    ) !important;
+  }
+
+  html body #root .app-shell .main .topbar.apphead .apphead-landscape svg {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  html body #root .app-shell .main .topbar.apphead .apphead-logout {
+    top: 11px !important;
+    right: 15px !important;
+    z-index: 7 !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 14px !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  html body #root .app-shell .main .topbar.apphead .apphead-landscape {
+    right: -8px !important;
+    width: 66% !important;
+  }
+
+  html body #root .app-shell .main .topbar.apphead .apphead-logout {
+    top: 10px !important;
+    right: 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #root .app-shell .main .topbar.apphead .apphead-logout {
+    transition: none !important;
+  }
+}
+
+
   `}</style>
       {mobileMenuOpen && (
   <button
