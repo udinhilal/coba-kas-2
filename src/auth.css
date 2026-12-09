@@ -225,3 +225,223 @@
   box-shadow: 0 0 5px 2px rgba(223,250,255,.75), 0 0 15px 5px rgba(54,190,255,.55) !important;
 }
 .auth-loading-brand { text-shadow: 0 2px 14px rgba(20,112,190,.10); }
+
+
+/* ==========================================================
+   KAS WARGA — SIGNUP MOBILE FIT
+   Halaman daftar akun dikunci ke satu layar HP; seluruh form
+   dipadatkan secara proporsional tanpa mengubah mode login.
+   ========================================================== */
+@media (max-width: 850px) {
+  html:has(.auth-shell.auth-mode-signup),
+  body:has(.auth-shell.auth-mode-signup),
+  body:has(.auth-shell.auth-mode-signup) #root {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  .auth-shell.auth-mode-signup {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(6px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .auth-shell.auth-mode-signup .auth-layout {
+    width: min(100%, 460px);
+    max-width: 460px;
+    height: auto;
+    max-height: 100%;
+    min-height: 0;
+    margin: 0;
+    gap: clamp(4px, .9svh, 8px);
+    justify-content: center;
+    overflow: visible;
+  }
+
+  /* Intro dibuat ringkas: logo di kiri, identitas di kanan. */
+  .auth-mode-signup .auth-intro {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-areas:
+      "logo brand"
+      "logo community"
+      "heading heading"
+      "description description";
+    align-items: center;
+    column-gap: 9px;
+    row-gap: 2px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .auth-mode-signup .auth-logo-wrap {
+    grid-area: logo;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    justify-self: center;
+  }
+  .auth-mode-signup .auth-logo-mark {
+    font-size: 29px;
+    border-radius: 12px;
+    padding-right: 3px;
+  }
+  .auth-mode-signup .auth-logo-spark {
+    right: -4px;
+    top: 3px;
+    width: 6px;
+    height: 6px;
+  }
+  .auth-mode-signup .auth-brand-name {
+    grid-area: brand;
+    justify-self: start;
+    text-align: left;
+    font-size: clamp(22px, 5.5vw, 26px);
+    line-height: 1;
+  }
+  .auth-mode-signup .auth-community-pill {
+    grid-area: community;
+    justify-self: start;
+    margin: 1px 0 0;
+    padding: 3px 8px;
+    font-size: 8px;
+    box-shadow: none;
+  }
+  .auth-mode-signup .auth-location,
+  .auth-mode-signup .auth-community-divider,
+  .auth-mode-signup .auth-trust-note {
+    display: none !important;
+  }
+  .auth-mode-signup .auth-intro h1 {
+    grid-area: heading;
+    margin: 4px 0 0;
+    font-size: clamp(17px, 4.4vw, 21px);
+    line-height: 1.12;
+  }
+  .auth-mode-signup .auth-description {
+    grid-area: description;
+    max-width: 320px;
+    margin: 0 auto;
+    font-size: 9px;
+    line-height: 1.25;
+  }
+
+  .auth-mode-signup .auth-card {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 11px 14px 10px;
+    border-radius: 19px;
+  }
+  .auth-mode-signup .auth-card-heading {
+    margin-bottom: 7px;
+  }
+  .auth-mode-signup .auth-card-kicker {
+    font-size: 8px;
+  }
+  .auth-mode-signup .auth-card-heading h2 {
+    margin: 3px 0 2px;
+    font-size: 18px;
+    line-height: 1.1;
+  }
+  .auth-mode-signup .auth-card-heading p {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .auth-mode-signup .auth-form {
+    gap: 5px;
+  }
+  .auth-mode-signup .auth-form label {
+    gap: 3px;
+    font-size: 9px;
+    line-height: 1.1;
+  }
+  .auth-mode-signup .auth-form label:not(.auth-field-label) input {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 11px;
+    font-size: 11px;
+  }
+  .auth-mode-signup .auth-form label small {
+    display: none;
+  }
+  .auth-mode-signup .auth-input-wrap {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 11px;
+    gap: 7px;
+  }
+  .auth-mode-signup .auth-input-wrap input {
+    font-size: 11px !important;
+  }
+  .auth-mode-signup .auth-password-toggle {
+    width: 27px;
+    height: 27px;
+  }
+  .auth-mode-signup .auth-submit {
+    height: 38px;
+    min-height: 38px;
+    margin-top: 1px;
+    border-radius: 11px !important;
+    font-size: 12px !important;
+  }
+  .auth-mode-signup .auth-links {
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .auth-mode-signup .auth-links button {
+    font-size: 9px;
+    padding: 2px 0;
+  }
+  .auth-mode-signup .auth-message {
+    padding: 6px 8px;
+    font-size: 9px;
+    line-height: 1.25;
+  }
+  .auth-mode-signup .auth-card-foot {
+    margin-top: 6px;
+    padding-top: 6px;
+    gap: 4px;
+    font-size: 8px;
+  }
+  .auth-mode-signup .auth-card-foot svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* Saat keyboard muncul, ruang intro dilepas supaya area form tetap terlihat. */
+  .auth-shell.auth-mode-signup:has(.auth-form input:focus) .auth-intro {
+    display: none;
+  }
+  .auth-shell.auth-mode-signup:has(.auth-form input:focus) .auth-layout {
+    gap: 0;
+  }
+}
+
+/* HP dengan tinggi layar pendek: sedikit lebih rapat, tetap tanpa scroll. */
+@media (max-width: 850px) and (max-height: 700px) {
+  .auth-shell.auth-mode-signup { padding-top: 4px; padding-bottom: 4px; }
+  .auth-mode-signup .auth-layout { gap: 3px; }
+  .auth-mode-signup .auth-logo-wrap { width: 34px; height: 34px; }
+  .auth-mode-signup .auth-logo-mark { font-size: 25px; border-radius: 10px; }
+  .auth-mode-signup .auth-brand-name { font-size: 21px; }
+  .auth-mode-signup .auth-card { padding: 8px 11px; }
+  .auth-mode-signup .auth-card-heading { margin-bottom: 5px; }
+  .auth-mode-signup .auth-form { gap: 4px; }
+  .auth-mode-signup .auth-form label:not(.auth-field-label) input,
+  .auth-mode-signup .auth-input-wrap { height: 34px; min-height: 34px; }
+  .auth-mode-signup .auth-submit { height: 35px; min-height: 35px; }
+  .auth-mode-signup .auth-card-foot { margin-top: 4px; padding-top: 4px; }
+}
