@@ -4678,3 +4678,12 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* A6 receipt isolated print: the print root is the only visible document. */
+@media print {
+  @page { size: 105mm 148mm; margin: 0; }
+  html, body { width:105mm !important; height:148mm !important; margin:0 !important; padding:0 !important; background:#fff !important; }
+  body > *:not(#kaswarga-receipt-print-root) { display:none !important; }
+  #kaswarga-receipt-print-root { display:flex !important; position:fixed !important; inset:0 !important; width:105mm !important; height:148mm !important; justify-content:center !important; background:#fff !important; }
+}
