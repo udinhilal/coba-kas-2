@@ -1,7 +1,7 @@
 // Pinned subject: simple RT finance app for a neighborhood treasurer. Plan: warm paper ledger meets modern utility, with terracotta as the one owned accent, a fast entry flow, and monthly recaps that make cash movement obvious.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, FileText, Globe2, Grid2X2, Home, LogOut, Menu, Pencil, Plus, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
+import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronDown, Download, FileText, Globe2, Grid2X2, Home, LogOut, Menu, Pencil, Plus, Printer, ReceiptText, Search, Settings2, Trash2, Users, WalletCards, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import "./styles.css";
 
@@ -91,6 +91,47 @@ const getCommunityLocationLine = (identity = DEFAULT_COMMUNITY_IDENTITY) =>
 const STORAGE_KEY = "kas-warga-rt-data-v1";
 const readStored = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch { return null; } };
 const money = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+
+// Mengubah nominal menjadi teks terbilang untuk kuitansi.
+const terbilangRupiah = (value) => {
+  const number = Math.floor(Math.abs(Number(value) || 0));
+  if (number === 0) return "nol rupiah";
+  const words = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
+  const spell = (n) => {
+    if (n < 12) return words[n];
+    if (n < 20) return `${words[n - 10]} belas`;
+    if (n < 100) return `${words[Math.floor(n / 10)]} puluh${n % 10 ? ` ${spell(n % 10)}` : ""}`;
+    if (n < 200) return `seratus${n - 100 ? ` ${spell(n - 100)}` : ""}`;
+    if (n < 1000) return `${words[Math.floor(n / 100)]} ratus${n % 100 ? ` ${spell(n % 100)}` : ""}`;
+    if (n < 2000) return `seribu${n - 1000 ? ` ${spell(n - 1000)}` : ""}`;
+    if (n < 1000000) return `${spell(Math.floor(n / 1000))} ribu${n % 1000 ? ` ${spell(n % 1000)}` : ""}`;
+    if (n < 1000000000) return `${spell(Math.floor(n / 1000000))} juta${n % 1000000 ? ` ${spell(n % 1000000)}` : ""}`;
+    if (n < 1000000000000) return `${spell(Math.floor(n / 1000000000))} miliar${n % 1000000000 ? ` ${spell(n % 1000000000)}` : ""}`;
+    return `${spell(Math.floor(n / 1000000000000))} triliun${n % 1000000000000 ? ` ${spell(n % 1000000000000)}` : ""}`;
+  };
+  return `${spell(number).replace(/\s+/g, " ").trim()} rupiah`;
+};
+
+const getReceiptDateCode = (value) => {
+  const text = String(value || "").trim();
+  const iso = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) return `${iso[1]}${String(iso[2]).padStart(2, "0")}${String(iso[3]).padStart(2, "0")}`;
+  const local = text.match(/(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\s+(\d{4})/i);
+  if (local) {
+    const months = ["januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober", "november", "desember"];
+    const key = local[2].toLocaleLowerCase("id-ID").slice(0, 3);
+    const index = months.findIndex((month) => month.slice(0, 3) === key);
+    if (index >= 0) return `${local[3]}${String(index + 1).padStart(2, "0")}${String(local[1]).padStart(2, "0")}`;
+  }
+  const now = new Date();
+  return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+};
+
+const createReceiptNumber = (direction, id, date) => {
+  const digits = String(id ?? "").replace(/\D/g, "");
+  const suffix = (digits || "1").slice(-6).padStart(6, "0");
+  return `KW-${direction === "masuk" ? "M" : "K"}-${getReceiptDateCode(date)}-${suffix}`;
+};
 // Format angka input dengan pemisah ribuan.
 // Nilai yang disimpan tetap berupa angka tanpa titik.
 const parseNominalInput = (value) => Number(String(value ?? "").replace(/\D/g, "")) || 0;
@@ -358,10 +399,12 @@ export default function App({ user, onSignOut }) {
   const communityIdentityLine = getCommunityIdentityLine(communityIdentity);
   const communityLocationLine = getCommunityLocationLine(communityIdentity);
   const [expenseTitle, setExpenseTitle] = useState("");
+  const [expenseRecipient, setExpenseRecipient] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
   const [expensePeriod, setExpensePeriod] = useState(getPeriodeSekarang());
   const [editingExpense, setEditingExpense] = useState(null);
   const [otherIncomeTitle, setOtherIncomeTitle] = useState("");
+  const [otherIncomeSourceName, setOtherIncomeSourceName] = useState("");
   const [otherIncomeAmount, setOtherIncomeAmount] = useState("");
   const [otherIncomePeriod, setOtherIncomePeriod] = useState(getPeriodeSekarang());
   const [editingOtherIncome, setEditingOtherIncome] = useState(null);
@@ -384,6 +427,47 @@ export default function App({ user, onSignOut }) {
   const [residentFilter, setResidentFilter] = useState("Semua blok");
   const [residentSubFilter, setResidentSubFilter] = useState("Semua sub blok");
   const [notice, setNotice] = useState("");
+  const [receiptData, setReceiptData] = useState(null);
+  const openReceipt = (kind, record) => {
+    if (!record) return;
+    const isPayment = kind === "payment";
+    const isOtherIncome = kind === "otherIncome";
+    const direction = kind === "expense" ? "keluar" : "masuk";
+    const amount = isPayment
+      ? Number(record.clean || 0) + Number(record.kas || 0) + Number(record.other || 0)
+      : Number(record.amount || 0);
+    const details = isPayment
+      ? [
+          { label: "Iuran kebersihan", amount: Number(record.clean || 0) },
+          { label: "Iuran kas RT", amount: Number(record.kas || 0) },
+          { label: "Iuran lainnya", amount: Number(record.other || 0) },
+        ].filter((item) => item.amount > 0)
+      : [{ label: isOtherIncome ? "Pemasukan lain" : "Pengeluaran", amount }];
+    const date = record.date || getTanggalTransaksi();
+    const blockReference = isPayment
+      ? [record.block ? `Blok ${record.block}` : "", record.subBlock ? `Sub blok ${record.subBlock}` : ""].filter(Boolean).join(" · ")
+      : "";
+    const partyName = isPayment
+      ? (record.resident || "Nama warga belum diisi")
+      : isOtherIncome
+        ? (record.from || record.sourceName || record.payer || "Belum dicantumkan")
+        : (record.recipient || record.paidTo || record.receiver || "Belum dicantumkan");
+    const purpose = isPayment ? "Pembayaran iuran warga" : (record.title || (isOtherIncome ? "Pemasukan lain" : "Pengeluaran kas"));
+    setReceiptData({
+      id: record.id,
+      direction,
+      date,
+      period: record.period || periodeDariTanggal(date) || "-",
+      amount,
+      details,
+      partyName,
+      partyLabel: direction === "masuk" ? "Telah diterima dari" : "Telah dibayarkan kepada",
+      purpose,
+      reference: blockReference,
+      receiptNumber: createReceiptNumber(direction, record.id, date),
+      isPayment,
+    });
+  };
   // Modal konfirmasi khusus aplikasi
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [confirmClosing, setConfirmClosing] = useState(false);
@@ -600,6 +684,7 @@ const record = {
     ? editingExpense.date
     : getTanggalTransaksi(),
   title: expenseTitle.trim(),
+  recipient: expenseRecipient.trim(),
   period: expensePeriod || getPeriodeSekarang(),
   amount: parseNominalInput(expenseAmount)
 };
@@ -607,6 +692,7 @@ const record = {
     setCashOut(editingExpense ? cashOut.map((item) => item.id === editingExpense.id ? record : item) : [record, ...cashOut]);
     setEditingExpense(null);
     setExpenseTitle("");
+    setExpenseRecipient("");
     setExpenseAmount("");
     setExpensePeriod(getPeriodeSekarang());
     setNotice(editingExpense ? "Pengeluaran diperbarui" : "Pengeluaran berhasil dicatat");
@@ -621,6 +707,7 @@ const record = {
       id: editingOtherIncome ? editingOtherIncome.id : Date.now(),
       date: editingOtherIncome ? editingOtherIncome.date : getTanggalTransaksi(),
       title: otherIncomeTitle.trim(),
+      sourceName: otherIncomeSourceName.trim(),
       period: otherIncomePeriod || getPeriodeSekarang(),
       amount,
     };
@@ -631,6 +718,7 @@ const record = {
     );
     setEditingOtherIncome(null);
     setOtherIncomeTitle("");
+    setOtherIncomeSourceName("");
     setOtherIncomeAmount("");
     setOtherIncomePeriod(getPeriodeSekarang());
     setNotice(editingOtherIncome ? "Pemasukan lain diperbarui" : "Pemasukan lain berhasil dicatat");
@@ -717,6 +805,7 @@ const record = {
   const startEditExpense = (expense) => {
     setEditingExpense(expense);
     setExpenseTitle(expense.title);
+    setExpenseRecipient(expense.recipient || expense.paidTo || expense.receiver || "");
     setExpenseAmount(String(expense.amount));
     setExpensePeriod(expense.period || periodeDariTanggal(expense.date) || getPeriodeSekarang());
     setActive("cashflow");
@@ -724,12 +813,14 @@ const record = {
   const cancelExpenseEdit = () => {
     setEditingExpense(null);
     setExpenseTitle("");
+    setExpenseRecipient("");
     setExpenseAmount("");
     setExpensePeriod(getPeriodeSekarang());
   };
   const startEditOtherIncome = (item) => {
     setEditingOtherIncome(item);
     setOtherIncomeTitle(item.title);
+    setOtherIncomeSourceName(item.sourceName || item.from || item.payer || "");
     setOtherIncomeAmount(String(item.amount));
     setOtherIncomePeriod(item.period || periodeDariTanggal(item.date) || getPeriodeSekarang());
     setActive("cashflow");
@@ -737,6 +828,7 @@ const record = {
   const cancelOtherIncomeEdit = () => {
     setEditingOtherIncome(null);
     setOtherIncomeTitle("");
+    setOtherIncomeSourceName("");
     setOtherIncomeAmount("");
     setOtherIncomePeriod(getPeriodeSekarang());
   };
@@ -4803,6 +4895,8 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
           addExpense={addExpense}
           expenseTitle={expenseTitle}
           setExpenseTitle={setExpenseTitle}
+          expenseRecipient={expenseRecipient}
+          setExpenseRecipient={setExpenseRecipient}
           expenseAmount={expenseAmount}
           setExpenseAmount={setExpenseAmount}
           expensePeriod={expensePeriod}
@@ -4815,6 +4909,8 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
           addOtherIncomeEntry={addOtherIncomeEntry}
           otherIncomeTitle={otherIncomeTitle}
           setOtherIncomeTitle={setOtherIncomeTitle}
+          otherIncomeSourceName={otherIncomeSourceName}
+          setOtherIncomeSourceName={setOtherIncomeSourceName}
           otherIncomeAmount={otherIncomeAmount}
           setOtherIncomeAmount={setOtherIncomeAmount}
           otherIncomePeriod={otherIncomePeriod}
@@ -4824,6 +4920,7 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
           startEditOtherIncome={startEditOtherIncome}
           deleteOtherIncome={deleteOtherIncome}
           cancelOtherIncomeEdit={cancelOtherIncomeEdit}
+          openReceipt={openReceipt}
         />}
         {active === "recap" && !settingsOpen && <Recap
   communityIdentityLine={communityIdentityLine}
@@ -4835,6 +4932,7 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   setRecapSearch={setRecapSearch}
   startEditEntry={startEditEntry}
   deleteEntry={deleteEntry}
+  openReceipt={openReceipt}
 />}
         {active === "report" && !settingsOpen && <ResidentReport entries={entries} cashOut={cashOut} otherIncome={otherIncome} runningBalance={runningBalance} openingBalance={openingBalance} manualAdjustment={manualAdjustment} residents={residents} communityIdentityLine={communityIdentityLine} communityLocationLine={communityLocationLine} />}
         {active === "public" && !settingsOpen && <PublicSummary entries={entries} cashOut={cashOut} otherIncome={otherIncome} openingBalance={openingBalance} manualAdjustment={manualAdjustment} communityIdentityLine={communityIdentityLine} communityLocationLine={communityLocationLine} />}
@@ -4954,7 +5052,135 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   </div>
   </ModalPortal>
 )}
+      {receiptData && (
+        <ReceiptPreviewModal
+          receipt={receiptData}
+          communityIdentityLine={communityIdentityLine}
+          communityLocationLine={communityLocationLine}
+          onClose={() => setReceiptData(null)}
+        />
+      )}
     </div>
+  );
+}
+
+
+function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocationLine, onClose }) {
+  useEffect(() => {
+    document.body.classList.add("receipt-dialog-open");
+    return () => document.body.classList.remove("receipt-dialog-open");
+  }, []);
+
+  if (!receipt) return null;
+  const isIncome = receipt.direction === "masuk";
+  const total = Number(receipt.amount || 0);
+  const signatoryLeft = isIncome ? "Penyetor" : "Penerima";
+  const signatoryRight = "Bendahara";
+  const partyHasName = Boolean(receipt.partyName) && !["Tidak dicatat", "Belum dicantumkan", "Nama warga belum diisi"].includes(receipt.partyName);
+  const printAction = () => window.print();
+
+  return (
+    <ModalPortal>
+      <div className="receipt-backdrop" onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}>
+        <section className="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+          <div className="receipt-modal-toolbar">
+            <div>
+              <span className="eyebrow">Kas Warga · Dokumen transaksi</span>
+              <h2 id="receipt-modal-title">Pratinjau kuitansi</h2>
+              <p>Periksa rincian sebelum dicetak atau disimpan sebagai PDF.</p>
+            </div>
+            <button type="button" className="receipt-close" aria-label="Tutup pratinjau kuitansi" onClick={onClose}><X size={20} /></button>
+          </div>
+
+          <article className={`receipt-print-sheet ${isIncome ? "receipt-income" : "receipt-expense"}`}>
+            <header className="receipt-paper-header">
+              <div className="receipt-logo-mark" aria-hidden="true">K</div>
+              <div className="receipt-paper-brand">
+                <strong>KAS WARGA</strong>
+                <span>{communityIdentityLine || "RT / RW"}</span>
+                {communityLocationLine && <span>{communityLocationLine}</span>}
+              </div>
+              <div className="receipt-brand-house" aria-hidden="true">
+                <svg viewBox="0 0 72 58">
+                  <path d="M7 29 36 5l29 24v24H7Z" fill="currentColor" opacity=".22" />
+                  <path d="M2 30 36 2l34 28M27 53V34h18v19M13 31v-9h9v9" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </header>
+            <div className="receipt-blue-rule" />
+
+            <div className="receipt-paper-title">
+              <span>BUKTI TRANSAKSI KAS WARGA</span>
+              <h2>{isIncome ? "TANDA TERIMA" : "BUKTI PENGELUARAN KAS"}</h2>
+              <small>Nomor: {receipt.receiptNumber}</small>
+            </div>
+
+            <div className="receipt-party-block">
+              <span>{receipt.partyLabel}</span>
+              <strong>{receipt.partyName || "Tidak dicatat"}</strong>
+              {receipt.reference && <small>{receipt.reference}</small>}
+            </div>
+
+            <div className="receipt-info-table">
+              <div><span>Tanggal transaksi</span><b>{receipt.date || "-"}</b></div>
+              <div><span>Periode</span><b>{receipt.period || "-"}</b></div>
+              <div><span>Keperluan</span><b>{receipt.purpose || "-"}</b></div>
+            </div>
+
+            {receipt.details?.length > 0 && (
+              <div className="receipt-breakdown">
+                <div className="receipt-breakdown-head"><span>Rincian</span><span>Jumlah</span></div>
+                {receipt.details.map((item, index) => (
+                  <div className="receipt-breakdown-row" key={`${item.label}-${index}`}>
+                    <span>{item.label}</span><b>{money(item.amount)}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="receipt-total-block">
+              <span>{isIncome ? "Jumlah diterima" : "Jumlah dibayarkan"}</span>
+              <strong>{money(total)}</strong>
+              <small>Terbilang: {terbilangRupiah(total)}</small>
+            </div>
+
+            <p className="receipt-thankyou">
+              {isIncome
+                ? "Terima kasih atas kontribusi dan partisipasi Anda untuk lingkungan kita."
+                : "Pengeluaran ini dicatat sebagai bagian dari pengelolaan kas warga."}
+            </p>
+
+            <div className="receipt-signatures">
+              <div>
+                <span>{signatoryLeft}</span>
+                <div className="receipt-signature-space" />
+                <b>{partyHasName ? receipt.partyName : "(................................)"}</b>
+              </div>
+              <div>
+                <span>{signatoryRight}</span>
+                <div className="receipt-signature-space" />
+                <b>(................................)</b>
+              </div>
+            </div>
+
+            <footer className="receipt-paper-footer">
+              <span>Dokumen diterbitkan melalui aplikasi Kas Warga.</span>
+              <b>{communityIdentityLine || "Kas Warga"}</b>
+            </footer>
+          </article>
+
+          <div className="receipt-modal-actions">
+            <p>Untuk membuat PDF, pilih <b>Simpan sebagai PDF</b> pada dialog cetak.</p>
+            <div>
+              <button type="button" className="receipt-action-btn" onClick={printAction}><Download size={16} /> Simpan PDF</button>
+              <button type="button" className="primary-btn" onClick={printAction}><Printer size={16} /> Cetak</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </ModalPortal>
   );
 }
 
@@ -5936,6 +6162,8 @@ function Cashflow({
   addExpense,
   expenseTitle,
   setExpenseTitle,
+  expenseRecipient,
+  setExpenseRecipient,
   expenseAmount,
   setExpenseAmount,
   expensePeriod,
@@ -5948,6 +6176,8 @@ function Cashflow({
   addOtherIncomeEntry,
   otherIncomeTitle,
   setOtherIncomeTitle,
+  otherIncomeSourceName,
+  setOtherIncomeSourceName,
   otherIncomeAmount,
   setOtherIncomeAmount,
   otherIncomePeriod,
@@ -5956,7 +6186,8 @@ function Cashflow({
   setEditingOtherIncome,
   startEditOtherIncome,
   deleteOtherIncome,
-  cancelOtherIncomeEdit
+  cancelOtherIncomeEdit,
+  openReceipt
 }) {
   const currentYear = String(new Date().getFullYear());
   const getYear = (value) => {
@@ -5973,6 +6204,7 @@ function Cashflow({
   const [cashType, setCashType] = useState("semua");
   const [selectedExpense, setSelectedExpense] = useState(null);
   const [selectedOtherIncome, setSelectedOtherIncome] = useState(null);
+  const [selectedPayment, setSelectedPayment] = useState(null);
   const [activeEntryForm, setActiveEntryForm] = useState(null);
   const [showAllCashflowTransactions, setShowAllCashflowTransactions] = useState(false);
 
@@ -6186,6 +6418,11 @@ function Cashflow({
               />
             </label>
             <input
+              placeholder="Nama penerima uang (opsional)"
+              value={expenseRecipient}
+              onChange={(event) => setExpenseRecipient(event.target.value)}
+            />
+            <input
               placeholder="Keterangan pengeluaran"
               value={expenseTitle}
               onChange={(event) => setExpenseTitle(event.target.value)}
@@ -6245,6 +6482,11 @@ function Cashflow({
               />
             </label>
             <input
+              placeholder="Nama penyetor / sumber dana (opsional)"
+              value={otherIncomeSourceName}
+              onChange={(event) => setOtherIncomeSourceName(event.target.value)}
+            />
+            <input
               placeholder="Keterangan pemasukan"
               value={otherIncomeTitle}
               onChange={(event) => setOtherIncomeTitle(event.target.value)}
@@ -6291,20 +6533,21 @@ function Cashflow({
           <>
             <div className={`cashflow-transaction-list ${showAllCashflowTransactions ? "expanded" : ""}`}>
               {transactions.map((item) => {
-                const editable = item.type === "keluar" || item.source === "otherIncome";
-                const detailLabel = item.source === "otherIncome" ? "Pemasukan lain" : item.type === "masuk" ? "Kas masuk" : "Kas keluar";
+                const canOpenDetails = true;
+                const detailLabel = item.source === "otherIncome" ? "Pemasukan lain" : item.type === "masuk" ? "Iuran warga" : "Kas keluar";
                 const openDetails = () => {
                   if (item.source === "otherIncome") setSelectedOtherIncome(item.raw);
                   else if (item.type === "keluar") setSelectedExpense(item.raw);
+                  else setSelectedPayment(item.raw);
                 };
                 return (
                   <article
-                    className={`cashflow-transaction-card ${editable ? "is-clickable" : ""}`}
+                    className={`cashflow-transaction-card ${canOpenDetails ? "is-clickable" : ""}`}
                     key={item.id}
-                    role={editable ? "button" : undefined}
-                    tabIndex={editable ? 0 : undefined}
-                    onClick={editable ? openDetails : undefined}
-                    onKeyDown={editable ? (event) => {
+                    role={canOpenDetails ? "button" : undefined}
+                    tabIndex={canOpenDetails ? 0 : undefined}
+                    onClick={canOpenDetails ? openDetails : undefined}
+                    onKeyDown={canOpenDetails ? (event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
                         openDetails();
@@ -6320,7 +6563,7 @@ function Cashflow({
                     </div>
                     <div className={`cashflow-transaction-amount ${item.type}`}>
                       {item.type === "masuk" ? "+" : "−"}{money(item.amount)}
-                      {editable && <small className="cashflow-tap-hint">Lihat rincian</small>}
+                      <small className="cashflow-tap-hint">Lihat rincian</small>
                     </div>
                   </article>
                 );
@@ -6340,6 +6583,32 @@ function Cashflow({
         )}
       </section>
 
+      {selectedPayment && (
+        <ModalPortal>
+          <div className="cashflow-detail-backdrop" onClick={() => setSelectedPayment(null)}>
+            <section className="cashflow-detail-modal" role="dialog" aria-modal="true" aria-labelledby="cashflow-payment-detail-title" onClick={(event) => event.stopPropagation()}>
+              <div className="cashflow-detail-heading">
+                <div>
+                  <span className="eyebrow">Rincian uang masuk</span>
+                  <h3 id="cashflow-payment-detail-title">Iuran {selectedPayment.resident || "warga"}</h3>
+                </div>
+                <button type="button" className="cashflow-detail-close" aria-label="Tutup rincian" onClick={() => setSelectedPayment(null)}><X size={19} /></button>
+              </div>
+              <div className="cashflow-detail-amount"><span>Total pembayaran</span><strong>{money(Number(selectedPayment.clean || 0) + Number(selectedPayment.kas || 0) + Number(selectedPayment.other || 0))}</strong></div>
+              <div className="cashflow-detail-row"><span>Tanggal transaksi</span><strong>{selectedPayment.date || "-"}</strong></div>
+              <div className="cashflow-detail-row"><span>Periode iuran</span><strong>{selectedPayment.period || "-"}</strong></div>
+              <div className="cashflow-detail-row"><span>Blok / Sub blok</span><strong>{[selectedPayment.block, selectedPayment.subBlock].filter(Boolean).join(" / ") || "-"}</strong></div>
+              <div className="cashflow-detail-row"><span>Iuran kebersihan</span><strong>{money(selectedPayment.clean || 0)}</strong></div>
+              <div className="cashflow-detail-row"><span>Iuran kas RT</span><strong>{money(selectedPayment.kas || 0)}</strong></div>
+              <div className="cashflow-detail-row"><span>Iuran lainnya</span><strong>{money(selectedPayment.other || 0)}</strong></div>
+              <div className="cashflow-detail-actions cashflow-receipt-actions">
+                <button type="button" className="primary-btn" onClick={() => openReceipt("payment", selectedPayment)}><Printer size={16} /> Cetak kuitansi</button>
+              </div>
+            </section>
+          </div>
+        </ModalPortal>
+      )}
+
       {selectedExpense && (
         <ModalPortal>
         <div className="cashflow-detail-backdrop" onClick={() => setSelectedExpense(null)}>
@@ -6354,7 +6623,9 @@ function Cashflow({
             <div className="cashflow-detail-amount"><span>Total pengeluaran</span><strong>{money(selectedExpense.amount)}</strong></div>
             <div className="cashflow-detail-row"><span>Tanggal transaksi</span><strong>{selectedExpense.date || "-"}</strong></div>
             <div className="cashflow-detail-row"><span>Periode</span><strong>{selectedExpense.period || "-"}</strong></div>
-            <div className="cashflow-detail-actions">
+            <div className="cashflow-detail-row"><span>Penerima</span><strong>{selectedExpense.recipient || selectedExpense.paidTo || selectedExpense.receiver || "Belum dicantumkan"}</strong></div>
+            <div className="cashflow-detail-actions cashflow-receipt-actions">
+              <button type="button" className="receipt-action-btn" onClick={() => openReceipt("expense", selectedExpense)}><Printer size={16} /> Cetak kuitansi</button>
               <button type="button" className="primary-btn" onClick={() => {
                 const expense = selectedExpense;
                 setSelectedExpense(null);
@@ -6385,7 +6656,9 @@ function Cashflow({
             <div className="cashflow-detail-amount"><span>Total pemasukan</span><strong>{money(selectedOtherIncome.amount)}</strong></div>
             <div className="cashflow-detail-row"><span>Tanggal transaksi</span><strong>{selectedOtherIncome.date || "-"}</strong></div>
             <div className="cashflow-detail-row"><span>Periode</span><strong>{selectedOtherIncome.period || "-"}</strong></div>
-            <div className="cashflow-detail-actions">
+            <div className="cashflow-detail-row"><span>Penyetor / sumber dana</span><strong>{selectedOtherIncome.sourceName || selectedOtherIncome.from || selectedOtherIncome.payer || "Belum dicantumkan"}</strong></div>
+            <div className="cashflow-detail-actions cashflow-receipt-actions">
+              <button type="button" className="receipt-action-btn" onClick={() => openReceipt("otherIncome", selectedOtherIncome)}><Printer size={16} /> Cetak kuitansi</button>
               <button type="button" className="primary-btn" onClick={() => {
                 const item = selectedOtherIncome;
                 setSelectedOtherIncome(null);
@@ -6986,7 +7259,8 @@ function Recap({
   recapSearch,
   setRecapSearch,
   startEditEntry,
-  deleteEntry
+  deleteEntry,
+  openReceipt
 }) { const [selectedRecapPayment, setSelectedRecapPayment] = useState(null);
 const [isExportingJpg, setIsExportingJpg] = useState(false);
 const [exportNotice, setExportNotice] = useState(null);
@@ -7312,6 +7586,14 @@ return <section className="content recap-page"><div className="recap-banner"><di
 
   {!isUnpaid && (
     <>
+      <button
+        type="button"
+        className="receipt-action-btn"
+        onClick={() => openReceipt("payment", payment)}
+      >
+        <Printer size={15} />
+        Kuitansi
+      </button>
       <button
         type="button"
         className="primary-btn"

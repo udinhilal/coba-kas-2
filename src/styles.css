@@ -4343,3 +4343,356 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
     transition: none !important;
   }
 }
+
+/* ==========================================================
+   KAS WARGA — KUITANSI / TANDA TERIMA UANG MASUK & KELUAR
+   Pratinjau digital dan keluaran cetak ukuran A5 portrait.
+   ========================================================== */
+.receipt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(9, 28, 53, .62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.receipt-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: min(100%, 690px);
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid #d7e6f7;
+  border-radius: 20px;
+  background: #f3f8ff;
+  box-shadow: 0 25px 80px rgba(4, 25, 54, .32);
+  color: #173b65;
+}
+.receipt-modal-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 0 0 auto;
+}
+.receipt-modal-toolbar h2 {
+  margin: 4px 0 3px;
+  color: #123663;
+  font-size: 20px;
+  font-weight: 800;
+}
+.receipt-modal-toolbar p {
+  margin: 0;
+  color: #647b98;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.receipt-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d4e2f2;
+  border-radius: 11px;
+  background: #fff;
+  color: #31577f;
+  cursor: pointer;
+}
+.receipt-print-sheet {
+  width: min(100%, 560px);
+  max-height: 100%;
+  flex: 1 1 auto;
+  align-self: center;
+  overflow: auto;
+  padding: 27px 30px 22px;
+  border: 1px solid #d4e5f8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(29, 78, 128, .09);
+  color: #152f50;
+  font-family: Inter, 'DM Sans', Arial, sans-serif;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.receipt-paper-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.receipt-logo-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #1688ef, #073d89 76%);
+  color: #fff;
+  font-size: 39px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.12em;
+  padding-right: 5px;
+  box-shadow: 0 7px 16px rgba(18, 101, 183, .2), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.receipt-paper-brand {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.receipt-paper-brand strong {
+  color: #123d76;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.receipt-paper-brand span {
+  color: #526d8d;
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.receipt-brand-house {
+  flex: 0 0 58px;
+  width: 58px;
+  color: #58a9e8;
+}
+.receipt-brand-house svg { display: block; width: 100%; height: auto; }
+.receipt-blue-rule {
+  height: 4px;
+  margin: 16px 0 17px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #06458f, #1688ef 68%, #72d5f4);
+}
+.receipt-paper-title { text-align: center; margin: 0 0 19px; }
+.receipt-paper-title > span {
+  display: block;
+  color: #6380a1;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.receipt-paper-title h2 {
+  margin: 6px 0 4px;
+  color: #123f78;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: .015em;
+}
+.receipt-expense .receipt-paper-title h2 { color: #174a76; }
+.receipt-paper-title small { color: #7186a0; font-size: 9px; font-weight: 600; }
+.receipt-party-block {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 13px;
+  padding: 12px 14px;
+  border-left: 4px solid #1688ef;
+  border-radius: 0 10px 10px 0;
+  background: #eef6ff;
+}
+.receipt-expense .receipt-party-block {
+  border-left-color: #d28b42;
+  background: #fff7ed;
+}
+.receipt-party-block span { color: #627b99; font-size: 10px; }
+.receipt-party-block strong { color: #173b65; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.receipt-party-block small { color: #7186a0; font-size: 9px; }
+.receipt-info-table { display: grid; gap: 0; margin: 0 0 12px; }
+.receipt-info-table > div {
+  display: grid;
+  grid-template-columns: minmax(105px, .85fr) minmax(0, 1.5fr);
+  gap: 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid #e8eff7;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.receipt-info-table span { color: #7186a0; }
+.receipt-info-table b { color: #203d5e; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.receipt-breakdown { margin: 12px 0; }
+.receipt-breakdown-head, .receipt-breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 3px;
+  font-size: 10px;
+}
+.receipt-breakdown-head {
+  border-bottom: 1px solid #cdddf0;
+  color: #557494;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.receipt-breakdown-row { border-bottom: 1px dashed #e5edf6; color: #526d8d; }
+.receipt-breakdown-row b { color: #203d5e; white-space: nowrap; }
+.receipt-total-block {
+  display: grid;
+  gap: 5px;
+  margin-top: 15px;
+  padding: 14px 16px;
+  border: 1px solid #c7def8;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #eaf4ff, #f7fbff);
+}
+.receipt-expense .receipt-total-block { border-color: #f1d5b6; background: linear-gradient(110deg, #fff4e8, #fffaf4); }
+.receipt-total-block span { color: #5d7898; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+.receipt-total-block strong { color: #103e78; font-size: 25px; line-height: 1.15; font-weight: 900; letter-spacing: -.04em; }
+.receipt-expense .receipt-total-block strong { color: #9a5a21; }
+.receipt-total-block small { color: #627b99; font-size: 9px; line-height: 1.45; }
+.receipt-thankyou { margin: 15px 0 18px; color: #6b8099; font-size: 9px; line-height: 1.55; text-align: center; font-style: italic; }
+.receipt-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 15px 0 17px; text-align: center; }
+.receipt-signatures > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.receipt-signatures span { color: #687f9a; font-size: 9px; font-weight: 700; }
+.receipt-signature-space { width: 100%; height: 48px; border-bottom: 1px solid #9fb2c8; margin-bottom: 5px; }
+.receipt-signatures b { color: #385777; font-size: 9px; font-weight: 700; overflow-wrap: anywhere; }
+.receipt-paper-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 2px solid #d5e8fb;
+  color: #879bb2;
+  font-size: 8px;
+}
+.receipt-paper-footer b { color: #38628e; white-space: nowrap; }
+.receipt-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.receipt-modal-actions p { margin: 0; color: #6d829e; font-size: 10px; line-height: 1.4; }
+.receipt-modal-actions > div { display: flex; gap: 8px; flex: 0 0 auto; }
+.receipt-modal-actions button { min-height: 42px; padding: 0 14px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; white-space: nowrap; }
+.receipt-action-btn {
+  min-height: 40px;
+  padding: 0 13px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #8bb9e8;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff, #f1f7ff);
+  color: #14579c;
+  font: 700 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.receipt-action-btn:hover { background: #e8f3ff; border-color: #4b98df; }
+.cashflow-receipt-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cashflow-receipt-actions .receipt-action-btn { grid-column: 1 / -1; }
+.cashflow-receipt-actions button { width: 100%; min-width: 0; }
+.recap-payment-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.recap-payment-actions button { width: 100%; min-width: 0; }
+@media (max-width: 560px) {
+  .receipt-backdrop { padding: 8px; align-items: center; }
+  .receipt-modal { width: 100%; max-height: 96vh; max-height: 96dvh; padding: 11px; gap: 9px; border-radius: 16px; }
+  .receipt-modal-toolbar h2 { font-size: 17px; }
+  .receipt-modal-toolbar p { font-size: 9px; }
+  .receipt-print-sheet { width: 100%; padding: 17px 16px 14px; border-radius: 9px; }
+  .receipt-logo-mark { flex-basis: 43px; width: 43px; height: 43px; font-size: 32px; border-radius: 12px; }
+  .receipt-paper-brand strong { font-size: 16px; }
+  .receipt-paper-brand span { font-size: 8px; }
+  .receipt-brand-house { flex-basis: 46px; width: 46px; }
+  .receipt-blue-rule { margin: 11px 0 13px; }
+  .receipt-paper-title { margin-bottom: 13px; }
+  .receipt-paper-title h2 { font-size: 18px; }
+  .receipt-party-block { padding: 9px 11px; }
+  .receipt-info-table > div { grid-template-columns: minmax(90px, .8fr) minmax(0, 1.3fr); gap: 8px; padding: 6px 1px; font-size: 9px; }
+  .receipt-total-block { padding: 11px 13px; }
+  .receipt-total-block strong { font-size: 22px; }
+  .receipt-signature-space { height: 37px; }
+  .receipt-modal-actions { flex-direction: column; align-items: stretch; }
+  .receipt-modal-actions p { text-align: center; }
+  .receipt-modal-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .receipt-modal-actions button { padding: 0 8px; font-size: 11px; }
+  .cashflow-receipt-actions { grid-template-columns: 1fr !important; }
+  .cashflow-receipt-actions .receipt-action-btn { grid-column: auto; }
+  .recap-payment-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media print {
+  @page { size: A5 portrait; margin: 7mm; }
+  html, body { width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  body.receipt-dialog-open * { visibility: hidden !important; }
+  body.receipt-dialog-open .receipt-backdrop,
+  body.receipt-dialog-open .receipt-backdrop * { visibility: visible !important; }
+  body.receipt-dialog-open .receipt-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.receipt-dialog-open .receipt-modal {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .receipt-modal-toolbar, .receipt-modal-actions, .receipt-close { display: none !important; }
+  .receipt-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 5mm !important;
+    overflow: visible !important;
+    border: 1px solid #d4e5f8 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+  .receipt-paper-header, .receipt-paper-title, .receipt-party-block,
+  .receipt-info-table, .receipt-breakdown, .receipt-total-block,
+  .receipt-signatures, .receipt-paper-footer { break-inside: avoid !important; page-break-inside: avoid !important; }
+}
+
+/* Tambahan kolom nama penyetor/penerima pada form arus kas */
+@media (min-width: 801px) {
+  .cashflow-entry-panel .expense-form {
+    grid-template-columns:
+      minmax(150px, 1.15fr)
+      minmax(130px, .9fr)
+      minmax(150px, 1fr)
+      minmax(155px, 1.15fr)
+      minmax(130px, .9fr)
+      auto;
+  }
+}
+@media (max-width: 800px) {
+  .cashflow-entry-panel .expense-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
