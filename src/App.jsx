@@ -5082,13 +5082,18 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     const source = receiptSheetRef.current;
     if (!source) return;
 
-    // Cetak hanya elemen kuitansi pada jendela terpisah agar tidak terpengaruh
-    // aturan print global aplikasi atau modal detail transaksi di belakangnya.
-    const printWindow = window.open("", "_blank", "width=900,height=700");
-    if (!printWindow) {
-      window.alert("Popup cetak diblokir. Izinkan pop-up untuk situs Kas Warga, lalu coba lagi.");
-      return;
-    }
+    // Gunakan iframe tersembunyi pada halaman yang sama, bukan window.open.
+    // Dengan demikian Android/Chrome tidak membuat tab PDF baru yang menahan
+    // tombol Back dan pengguna tetap kembali ke aplikasi setelah dialog cetak.
+    const oldFrame = document.getElementById("kaswarga-receipt-print-frame");
+    if (oldFrame) oldFrame.remove();
+
+    const frame = document.createElement("iframe");
+    frame.id = "kaswarga-receipt-print-frame";
+    frame.setAttribute("aria-hidden", "true");
+    frame.title = "Cetak kuitansi Kas Warga";
+    frame.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:0;border:0;visibility:hidden;pointer-events:none";
+    document.body.appendChild(frame);
 
     const clone = source.cloneNode(true);
     const sourceNodes = [source, ...source.querySelectorAll("*")];
@@ -5101,23 +5106,56 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       cloneNodes[index].setAttribute("style", `${cloneNodes[index].getAttribute("style") || ""};${declarations}`);
     });
 
-    printWindow.document.open();
-    printWindow.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Kuitansi Kas Warga</title><style>
+    // Paksa lembar mengikuti lebar A6 sebenarnya. Sebelumnya lembar 150mm
+    // diperkecil dengan zoom .70 sehingga layout dan margin kanan tidak presisi.
+    clone.style.setProperty("display", "flex", "important");
+    clone.style.setProperty("flex-direction", "column", "important");
+    clone.style.setProperty("box-sizing", "border-box", "important");
+    clone.style.setProperty("width", "101mm", "important");
+    clone.style.setProperty("min-width", "101mm", "important");
+    clone.style.setProperty("max-width", "101mm", "important");
+    clone.style.setProperty("height", "148mm", "important");
+    clone.style.setProperty("min-height", "148mm", "important");
+    clone.style.setProperty("max-height", "148mm", "important");
+    clone.style.setProperty("zoom", "1", "important");
+    clone.style.setProperty("transform", "none", "important");
+    clone.style.setProperty("margin", "0 auto", "important");
+    clone.style.setProperty("padding", "5mm", "important");
+    clone.style.setProperty("overflow", "hidden", "important");
+    clone.style.setProperty("border", "0", "important");
+    clone.style.setProperty("border-radius", "0", "important");
+    clone.style.setProperty("box-shadow", "none", "important");
+
+    const printDoc = frame.contentDocument;
+    printDoc.open();
+    printDoc.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Kuitansi Kas Warga</title><style>
       @page{size:105mm 148mm;margin:0}
-      *{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-      html,body{margin:0!important;padding:0!important;width:105mm!important;min-height:148mm!important;background:#fff!important}
-      body{font-family:Arial,sans-serif;color:#152f50}
-      .receipt-print-sheet{display:flex!important;flex-direction:column!important;width:150mm!important;max-width:150mm!important;height:211.5mm!important;min-height:211.5mm!important;max-height:none!important;zoom:.70!important;margin:0 auto!important;padding:8mm!important;overflow:visible!important;border:1px solid #d4e5f8!important;border-radius:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+      *,*::before,*::after{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      html,body{width:105mm!important;height:148mm!important;min-height:148mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+      body{display:flex!important;justify-content:center!important;align-items:flex-start!important;font-family:Arial,sans-serif;color:#152f50}
+      .receipt-print-sheet{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:101mm!important;min-width:101mm!important;max-width:101mm!important;height:148mm!important;min-height:148mm!important;max-height:148mm!important;zoom:1!important;transform:none!important;margin:0 auto!important;padding:5mm!important;overflow:hidden!important;border:0!important;border-radius:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
       .receipt-paper-footer{margin-top:auto!important}
-      @media screen{body{padding:12px;background:#eef4fb!important}.receipt-print-sheet{margin:0 auto!important;zoom:1!important;width:min(100%,397px)!important;min-height:560px!important;height:auto!important}}
+      .receipt-paper-header,.receipt-paper-title,.receipt-party-block,.receipt-info-table,.receipt-breakdown,.receipt-total-block,.receipt-signatures,.receipt-paper-footer{break-inside:avoid!important;page-break-inside:avoid!important}
     </style></head><body></body></html>`);
-    printWindow.document.close();
-    printWindow.document.body.appendChild(clone);
-    printWindow.focus();
+    printDoc.close();
+    printDoc.body.appendChild(clone);
+
+    const cleanup = () => {
+      window.removeEventListener("focus", cleanup);
+      window.setTimeout(() => frame.remove(), 700);
+    };
+    frame.contentWindow.onafterprint = cleanup;
+    window.addEventListener("focus", cleanup, { once: true });
+
     window.setTimeout(() => {
-      printWindow.print();
-      printWindow.onafterprint = () => printWindow.close();
-    }, 350);
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (error) {
+        frame.remove();
+        window.alert("Tidak dapat membuka dialog cetak. Silakan coba kembali.");
+      }
+    }, 450);
   };
 
   return (

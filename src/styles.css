@@ -4635,14 +4635,17 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   .receipt-print-sheet {
     display: flex !important;
     flex-direction: column !important;
-    width: 150mm !important;
-    height: 211.5mm !important;
-    max-width: 150mm !important;
-    max-height: none !important;
-    min-height: 211.5mm !important;
-    zoom: .70 !important;
+    box-sizing: border-box !important;
+    width: 101mm !important;
+    min-width: 101mm !important;
+    max-width: 101mm !important;
+    height: 148mm !important;
+    max-height: 148mm !important;
+    min-height: 148mm !important;
+    zoom: 1 !important;
+    transform: none !important;
     margin: 0 auto !important;
-    padding: 8mm !important;
+    padding: 5mm !important;
     overflow: visible !important;
     border: 1px solid #d4e5f8 !important;
     border-radius: 0 !important;
