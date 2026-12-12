@@ -4351,7 +4351,8 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 .receipt-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100300;
+  z-index: 2147483000 !important;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4628,34 +4629,6 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 @media print {
   @page { size: A5 portrait; margin: 7mm; }
   html, body { width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
-  body.receipt-dialog-open * { visibility: hidden !important; }
-  body.receipt-dialog-open .receipt-backdrop,
-  body.receipt-dialog-open .receipt-backdrop * { visibility: visible !important; }
-  body.receipt-dialog-open .receipt-backdrop {
-    position: static !important;
-    inset: auto !important;
-    display: block !important;
-    width: 100% !important;
-    height: auto !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    background: #fff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  body.receipt-dialog-open .receipt-modal {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: #fff !important;
-    box-shadow: none !important;
-  }
   .receipt-modal-toolbar, .receipt-modal-actions, .receipt-close { display: none !important; }
   .receipt-print-sheet {
     display: block !important;

@@ -5077,7 +5077,47 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
   const signatoryLeft = isIncome ? "Penyetor" : "Penerima";
   const signatoryRight = "Bendahara";
   const partyHasName = Boolean(receipt.partyName) && !["Tidak dicatat", "Belum dicantumkan", "Nama warga belum diisi"].includes(receipt.partyName);
-  const printAction = () => window.print();
+  const receiptSheetRef = useRef(null);
+  const printAction = () => {
+    const source = receiptSheetRef.current;
+    if (!source) return;
+
+    // Cetak hanya elemen kuitansi pada jendela terpisah agar tidak terpengaruh
+    // aturan print global aplikasi atau modal detail transaksi di belakangnya.
+    const printWindow = window.open("", "_blank", "width=900,height=700");
+    if (!printWindow) {
+      window.alert("Popup cetak diblokir. Izinkan pop-up untuk situs Kas Warga, lalu coba lagi.");
+      return;
+    }
+
+    const clone = source.cloneNode(true);
+    const sourceNodes = [source, ...source.querySelectorAll("*")];
+    const cloneNodes = [clone, ...clone.querySelectorAll("*")];
+    sourceNodes.forEach((node, index) => {
+      const computed = window.getComputedStyle(node);
+      const declarations = Array.from(computed).map((property) =>
+        `${property}:${computed.getPropertyValue(property)}${computed.getPropertyPriority(property) ? " !important" : ""}`
+      ).join(";");
+      cloneNodes[index].setAttribute("style", `${cloneNodes[index].getAttribute("style") || ""};${declarations}`);
+    });
+
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Kuitansi Kas Warga</title><style>
+      @page{size:A5 portrait;margin:7mm}
+      *{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      html,body{margin:0!important;padding:0!important;width:100%!important;min-height:0!important;background:#fff!important}
+      body{font-family:Arial,sans-serif;color:#152f50}
+      .receipt-print-sheet{display:block!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;min-height:0!important;margin:0!important;overflow:visible!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+      @media screen{body{padding:12px;background:#eef4fb!important}.receipt-print-sheet{max-width:148mm!important;margin:0 auto!important}}
+    </style></head><body></body></html>`);
+    printWindow.document.close();
+    printWindow.document.body.appendChild(clone);
+    printWindow.focus();
+    window.setTimeout(() => {
+      printWindow.print();
+      printWindow.onafterprint = () => printWindow.close();
+    }, 350);
+  };
 
   return (
     <ModalPortal>
@@ -5094,7 +5134,7 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
             <button type="button" className="receipt-close" aria-label="Tutup pratinjau kuitansi" onClick={onClose}><X size={20} /></button>
           </div>
 
-          <article className={`receipt-print-sheet ${isIncome ? "receipt-income" : "receipt-expense"}`}>
+          <article ref={receiptSheetRef} className={`receipt-print-sheet ${isIncome ? "receipt-income" : "receipt-expense"}`}>
             <header className="receipt-paper-header">
               <div className="receipt-logo-mark" aria-hidden="true">K</div>
               <div className="receipt-paper-brand">
