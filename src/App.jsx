@@ -5103,12 +5103,13 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
 
     printWindow.document.open();
     printWindow.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Kuitansi Kas Warga</title><style>
-      @page{size:A5 portrait;margin:7mm}
+      @page{size:105mm 148mm;margin:0}
       *{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-      html,body{margin:0!important;padding:0!important;width:100%!important;min-height:0!important;background:#fff!important}
+      html,body{margin:0!important;padding:0!important;width:105mm!important;min-height:148mm!important;background:#fff!important}
       body{font-family:Arial,sans-serif;color:#152f50}
-      .receipt-print-sheet{display:block!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;min-height:0!important;margin:0!important;overflow:visible!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
-      @media screen{body{padding:12px;background:#eef4fb!important}.receipt-print-sheet{max-width:148mm!important;margin:0 auto!important}}
+      .receipt-print-sheet{display:flex!important;flex-direction:column!important;width:150mm!important;max-width:150mm!important;height:211.5mm!important;min-height:211.5mm!important;max-height:none!important;zoom:.70!important;margin:0 auto!important;padding:8mm!important;overflow:visible!important;border:1px solid #d4e5f8!important;border-radius:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+      .receipt-paper-footer{margin-top:auto!important}
+      @media screen{body{padding:12px;background:#eef4fb!important}.receipt-print-sheet{margin:0 auto!important;zoom:1!important;width:min(100%,397px)!important;min-height:560px!important;height:auto!important}}
     </style></head><body></body></html>`);
     printWindow.document.close();
     printWindow.document.body.appendChild(clone);

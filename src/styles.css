@@ -4408,7 +4408,8 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   cursor: pointer;
 }
 .receipt-print-sheet {
-  width: min(100%, 560px);
+  width: min(100%, 397px);
+  min-height: 560px;
   max-height: 100%;
   flex: 1 1 auto;
   align-self: center;
@@ -4604,7 +4605,7 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   .receipt-modal { width: 100%; max-height: 96vh; max-height: 96dvh; padding: 11px; gap: 9px; border-radius: 16px; }
   .receipt-modal-toolbar h2 { font-size: 17px; }
   .receipt-modal-toolbar p { font-size: 9px; }
-  .receipt-print-sheet { width: 100%; padding: 17px 16px 14px; border-radius: 9px; }
+  .receipt-print-sheet { width: min(100%, 397px); min-height: 560px; padding: 17px 16px 14px; border-radius: 9px; }
   .receipt-logo-mark { flex-basis: 43px; width: 43px; height: 43px; font-size: 32px; border-radius: 12px; }
   .receipt-paper-brand strong { font-size: 16px; }
   .receipt-paper-brand span { font-size: 8px; }
@@ -4627,17 +4628,21 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 }
 
 @media print {
-  @page { size: A5 portrait; margin: 7mm; }
-  html, body { width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  @page { size: 105mm 148mm; margin: 0; }
+  html, body { width: 105mm !important; height: 148mm !important; min-height: 148mm !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  body { display: flex !important; justify-content: center !important; align-items: flex-start !important; }
   .receipt-modal-toolbar, .receipt-modal-actions, .receipt-close { display: none !important; }
   .receipt-print-sheet {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 150mm !important;
+    height: 211.5mm !important;
+    max-width: 150mm !important;
     max-height: none !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 5mm !important;
+    min-height: 211.5mm !important;
+    zoom: .70 !important;
+    margin: 0 auto !important;
+    padding: 8mm !important;
     overflow: visible !important;
     border: 1px solid #d4e5f8 !important;
     border-radius: 0 !important;
@@ -4647,6 +4652,7 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
+  .receipt-paper-footer { margin-top: auto !important; }
   .receipt-paper-header, .receipt-paper-title, .receipt-party-block,
   .receipt-info-table, .receipt-breakdown, .receipt-total-block,
   .receipt-signatures, .receipt-paper-footer { break-inside: avoid !important; page-break-inside: avoid !important; }
