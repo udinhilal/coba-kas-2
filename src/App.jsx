@@ -5085,19 +5085,18 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // Cetak di tab/halaman yang sama. Jangan memakai iframe tersembunyi:
-    // Chrome Android sering mengabaikan window.print() dari iframe 0x0.
-    const previousRoot = document.getElementById("kaswarga-receipt-print-root");
-    if (previousRoot) previousRoot.remove();
+    // Simpan seluruh isi body, lalu sementara tampilkan HANYA kuitansi.
+    // Ini lebih andal daripada selector display:none saat print pada Chrome Android,
+    // yang sebelumnya masih membiarkan halaman aplikasi ikut tercetak.
+    const originalBodyNodes = Array.from(document.body.childNodes);
     const previousStyle = document.getElementById("kaswarga-receipt-print-style");
     if (previousStyle) previousStyle.remove();
 
     const root = document.createElement("div");
     root.id = "kaswarga-receipt-print-root";
     root.setAttribute("aria-hidden", "true");
-    const clone = source.cloneNode(true);
 
-    // Salin gaya visual yang sedang tampil pada pratinjau, lalu paksa ukuran A6.
+    const clone = source.cloneNode(true);
     const sourceNodes = [source, ...source.querySelectorAll("*")];
     const cloneNodes = [clone, ...clone.querySelectorAll("*")];
     sourceNodes.forEach((node, index) => {
@@ -5129,17 +5128,15 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     clone.style.setProperty("box-shadow", "none", "important");
 
     root.appendChild(clone);
-    document.body.appendChild(root);
 
     const printStyle = document.createElement("style");
     printStyle.id = "kaswarga-receipt-print-style";
     printStyle.textContent = `
-      @page { size: 105mm 148mm; margin: 0 !important; }
+      @page { size: 105mm 148mm portrait; margin: 0 !important; }
       @media print {
         html, body { width: 105mm !important; height: 148mm !important; min-height: 148mm !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #fff !important; }
         body { display: block !important; }
-        body.kaswarga-receipt-printing > *:not(#kaswarga-receipt-print-root) { display: none !important; visibility: hidden !important; }
-        #kaswarga-receipt-print-root { display: flex !important; visibility: visible !important; position: relative !important; width: 105mm !important; height: 148mm !important; min-height: 148mm !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #fff !important; }
+        #kaswarga-receipt-print-root { display: flex !important; visibility: visible !important; position: relative !important; width: 105mm !important; height: 148mm !important; min-width: 105mm !important; min-height: 148mm !important; max-width: 105mm !important; max-height: 148mm !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #fff !important; }
         #kaswarga-receipt-print-root .receipt-print-sheet { display: flex !important; visibility: visible !important; width: 101mm !important; min-width: 101mm !important; max-width: 101mm !important; height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important; margin: 0 auto !important; padding: 4mm !important; overflow: hidden !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; zoom: 1 !important; break-inside: avoid !important; page-break-inside: avoid !important; }
         #kaswarga-receipt-print-root .receipt-paper-footer { margin-top: auto !important; }
         #kaswarga-receipt-print-root, #kaswarga-receipt-print-root * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -5147,27 +5144,29 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       @media screen { #kaswarga-receipt-print-root { display: none !important; } }
     `;
     document.head.appendChild(printStyle);
-    document.body.classList.add("kaswarga-receipt-printing");
 
     let cleaned = false;
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
-      document.body.classList.remove("kaswarga-receipt-printing");
-      root.remove();
+      // Kembalikan node React yang sama, bukan membuat ulang HTML-nya.
+      document.body.replaceChildren(...originalBodyNodes);
       printStyle.remove();
       window.removeEventListener("afterprint", cleanup);
       document.removeEventListener("visibilitychange", cleanupWhenVisible);
+      window.removeEventListener("focus", cleanup);
     };
     const cleanupWhenVisible = () => {
       if (document.visibilityState === "visible") cleanup();
     };
     window.addEventListener("afterprint", cleanup, { once: true });
     document.addEventListener("visibilitychange", cleanupWhenVisible);
+    window.addEventListener("focus", cleanup, { once: true });
 
     try {
-      // Dipanggil langsung dari klik pengguna agar tidak diblokir browser.
-      // Root cetak dipertahankan sampai dialog cetak ditutup/dokumen kembali aktif.
+      // Ganti body dengan satu-satunya node cetak. Halaman beranda/daftar transaksi
+      // tidak mungkin ikut tercetak, sekalipun ada aturan print global lain.
+      document.body.replaceChildren(root);
       window.print();
     } catch (error) {
       cleanup();
