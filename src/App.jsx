@@ -5085,39 +5085,84 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // Cetak elemen kuitansi ASLI di dalam portal React, bukan hasil clone.
-    // Dengan demikian seluruh style, font, dan isi dinamis tetap terpasang.
-    const body = document.body;
-    const html = document.documentElement;
-    const previousScroll = window.scrollY;
-    let cleaned = false;
-
-    const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
-      body.classList.remove("kaswarga-printing-receipt");
-      html.classList.remove("kaswarga-printing-receipt");
-      window.removeEventListener("afterprint", cleanup);
-      document.removeEventListener("visibilitychange", cleanupWhenVisible);
-      window.scrollTo(0, previousScroll);
-    };
-    const cleanupWhenVisible = () => {
-      if (document.visibilityState === "visible") {
-        // Android/Chrome kadang tidak mengirim afterprint; beri waktu dialog tutup.
-        window.setTimeout(cleanup, 350);
-      }
-    };
-
+    // Dokumen cetak terpisah: aturan @page A4 pada dokumen aplikasi
+    // tidak ikut terbawa ke cetak kuitansi A6.
+    let printWindow = null;
     try {
-      body.classList.add("kaswarga-printing-receipt");
-      html.classList.add("kaswarga-printing-receipt");
-      window.addEventListener("afterprint", cleanup, { once: true });
-      document.addEventListener("visibilitychange", cleanupWhenVisible);
-      // Dipanggil langsung dari klik pengguna agar tidak diblokir Chrome Android.
-      window.print();
+      printWindow = window.open("", "_blank", "noopener=false,width=800,height=900");
+      if (!printWindow) {
+        window.alert("Jendela cetak diblokir browser. Izinkan pop-up untuk aplikasi Kas Warga, lalu coba lagi.");
+        return;
+      }
+
+      const doc = printWindow.document;
+      doc.open();
+      doc.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kuitansi Kas Warga</title></head><body></body></html>`);
+      doc.close();
+
+      // Salin stylesheet yang sama dengan aplikasi, tetapi buang seluruh
+      // CSSPageRule (@page) agar aturan A4 laporan tidak memengaruhi kuitansi.
+      const copyRules = (rules) => {
+        let css = "";
+        for (const rule of Array.from(rules || [])) {
+          if (rule.type === 6 || /^@page\b/i.test(rule.cssText || "")) continue;
+          if (rule.cssRules) {
+            const head = rule.conditionText
+              ? (rule.constructor?.name === "CSSMediaRule" ? `@media ${rule.conditionText}` : `@supports ${rule.conditionText}`)
+              : "";
+            css += head ? `${head}{${copyRules(rule.cssRules)}}` : copyRules(rule.cssRules);
+          } else {
+            css += `${rule.cssText}\n`;
+          }
+        }
+        return css;
+      };
+
+      let combinedCss = "";
+      for (const sheet of Array.from(document.styleSheets)) {
+        try { combinedCss += copyRules(sheet.cssRules); }
+        catch (error) { /* stylesheet lintas-origin dilewati; style kuitansi utama biasanya same-origin */ }
+      }
+      // Ambil juga style inline (mis. style hasil Vite/runtime).
+      for (const styleNode of Array.from(document.querySelectorAll("style"))) {
+        try {
+          const rules = styleNode.sheet?.cssRules;
+          if (rules) combinedCss += copyRules(rules);
+        } catch (error) { /* abaikan style yang tidak dapat dibaca */ }
+      }
+
+      const style = doc.createElement("style");
+      style.textContent = combinedCss + `
+        @page { size: 105mm 148mm portrait; margin: 0; }
+        html, body { width:105mm!important; min-width:105mm!important; height:148mm!important; min-height:148mm!important; margin:0!important; padding:0!important; background:#fff!important; overflow:hidden!important; }
+        body { display:flex!important; align-items:flex-start!important; justify-content:center!important; }
+        .receipt-backdrop { display:flex!important; position:static!important; inset:auto!important; width:105mm!important; height:148mm!important; min-height:148mm!important; margin:0!important; padding:0!important; align-items:flex-start!important; justify-content:center!important; overflow:hidden!important; background:#fff!important; opacity:1!important; transform:none!important; }
+        .receipt-modal { display:block!important; position:static!important; width:105mm!important; max-width:105mm!important; height:148mm!important; max-height:148mm!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; overflow:hidden!important; background:#fff!important; }
+        .receipt-modal-toolbar,.receipt-modal-actions,.receipt-close { display:none!important; }
+        .receipt-print-sheet { display:flex!important; visibility:visible!important; flex-direction:column!important; box-sizing:border-box!important; width:101mm!important; min-width:101mm!important; max-width:101mm!important; height:148mm!important; min-height:148mm!important; max-height:148mm!important; margin:0 auto!important; padding:4mm!important; overflow:hidden!important; position:relative!important; transform:none!important; zoom:1!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:#fff!important; color:#152f50!important; break-inside:avoid!important; page-break-inside:avoid!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+        .receipt-paper-footer { margin-top:auto!important; }
+        @media screen { body { background:#fff!important; } }
+      `;
+      doc.head.appendChild(style);
+
+      const backdrop = source.closest(".receipt-backdrop");
+      if (!backdrop) throw new Error("Elemen popup kuitansi tidak ditemukan.");
+      doc.body.appendChild(backdrop.cloneNode(true));
+
+      const finish = () => {
+        try { if (printWindow && !printWindow.closed) printWindow.close(); } catch (error) {}
+      };
+      printWindow.onafterprint = finish;
+      printWindow.addEventListener("pagehide", finish, { once: true });
+      printWindow.focus();
+      // Beri browser waktu menyelesaikan layout dokumen baru sebelum print.
+      printWindow.setTimeout(() => {
+        try { printWindow.focus(); printWindow.print(); }
+        catch (error) { finish(); window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi."); }
+      }, 250);
     } catch (error) {
-      cleanup();
-      window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi.");
+      try { if (printWindow && !printWindow.closed) printWindow.close(); } catch (closeError) {}
+      window.alert("Tidak dapat menyiapkan dokumen kuitansi. Silakan coba kembali.");
     }
   };
 
