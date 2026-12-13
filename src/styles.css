@@ -4645,3 +4645,16 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* Kuitansi: akar cetak hanya aktif saat dialog cetak dipanggil. */
+#kaswarga-receipt-print-root { display: none !important; }
+@media print {
+  body.kaswarga-printing-receipt > *:not(#kaswarga-receipt-print-root) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.kaswarga-printing-receipt #kaswarga-receipt-print-root {
+    display: flex !important;
+  }
+}

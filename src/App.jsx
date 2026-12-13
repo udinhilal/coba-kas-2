@@ -5121,81 +5121,139 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
   const receiptSheetRef = useRef(null);
   const printAction = () => {
     const source = receiptSheetRef.current;
-    const backdrop = source?.closest(".receipt-backdrop");
-    if (!source || !backdrop) {
+    if (!source) {
       window.alert("Pratinjau kuitansi belum siap. Silakan tutup lalu buka kembali kuitansi.");
       return;
     }
 
-    let printWindow = null;
-    try {
-      // Dokumen terpisah menjaga aturan A4 laporan tetap utuh.
-      printWindow = window.open("", "_blank", "width=800,height=900");
-      if (!printWindow) {
-        window.alert("Jendela cetak diblokir browser. Izinkan pop-up untuk aplikasi Kas Warga, lalu coba lagi.");
-        return;
+    // Cetak langsung dari halaman aplikasi yang sama.
+    // Jangan memakai window.open(): pada Android WebView hal itu dapat membuka
+    // halaman/tab terpisah sehingga setelah kembali popup kuitansi tertinggal
+    // sebagai halaman penuh dan tombol Back tidak kembali ke aplikasi.
+    const oldRoot = document.getElementById("kaswarga-receipt-print-root");
+    const oldStyle = document.getElementById("kaswarga-receipt-print-style");
+    if (oldRoot) oldRoot.remove();
+    if (oldStyle) oldStyle.remove();
+
+    const root = document.createElement("div");
+    root.id = "kaswarga-receipt-print-root";
+    root.setAttribute("aria-hidden", "true");
+    const clone = source.cloneNode(true);
+
+    // Bawa seluruh gaya visual dari pratinjau aplikasi ke salinan cetak.
+    const copyComputedStyles = (original, copied) => {
+      const computed = window.getComputedStyle(original);
+      for (let i = 0; i < computed.length; i += 1) {
+        const property = computed[i];
+        copied.style.setProperty(
+          property,
+          computed.getPropertyValue(property),
+          computed.getPropertyPriority(property)
+        );
       }
+      const originalChildren = original.children || [];
+      const copiedChildren = copied.children || [];
+      for (let i = 0; i < originalChildren.length; i += 1) {
+        if (copiedChildren[i]) copyComputedStyles(originalChildren[i], copiedChildren[i]);
+      }
+    };
+    copyComputedStyles(source, clone);
 
-      const doc = printWindow.document;
-      doc.open();
-      doc.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kuitansi Kas Warga</title></head><body></body></html>`);
-      doc.close();
+    // Satu lembar kuitansi A6 portrait. Isi dan identitas tetap mengikuti
+    // desain popup aplikasi; hanya ukuran kertas yang disesuaikan.
+    clone.style.setProperty("display", "flex", "important");
+    clone.style.setProperty("flex-direction", "column", "important");
+    clone.style.setProperty("box-sizing", "border-box", "important");
+    clone.style.setProperty("flex", "0 0 auto", "important");
+    clone.style.setProperty("width", "101mm", "important");
+    clone.style.setProperty("min-width", "101mm", "important");
+    clone.style.setProperty("max-width", "101mm", "important");
+    clone.style.setProperty("height", "148mm", "important");
+    clone.style.setProperty("min-height", "148mm", "important");
+    clone.style.setProperty("max-height", "148mm", "important");
+    clone.style.setProperty("margin", "0 auto", "important");
+    clone.style.setProperty("padding", "5mm", "important");
+    clone.style.setProperty("overflow", "hidden", "important");
+    clone.style.setProperty("border", "1px solid #d4e5f8", "important");
+    clone.style.setProperty("border-radius", "0", "important");
+    clone.style.setProperty("box-shadow", "none", "important");
+    clone.style.setProperty("transform", "none", "important");
+    clone.style.setProperty("zoom", "1", "important");
 
-      // Clone hanya isi popup, lalu salin computed style per elemen.
-      // Ini menjaga desain asli walaupun stylesheet Vite tidak bisa dibaca
-      // dari jendela baru atau aturan CSS berasal dari bundel runtime.
-      const clone = backdrop.cloneNode(true);
-      const copyComputedStyles = (original, copied) => {
-        const computed = window.getComputedStyle(original);
-        for (let i = 0; i < computed.length; i += 1) {
-          const property = computed[i];
-          copied.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
-        }
-        const originalChildren = original.children || [];
-        const copiedChildren = copied.children || [];
-        for (let i = 0; i < originalChildren.length; i += 1) {
-          if (copiedChildren[i]) copyComputedStyles(originalChildren[i], copiedChildren[i]);
-        }
-      };
-      copyComputedStyles(backdrop, clone);
+    root.appendChild(clone);
+    document.body.appendChild(root);
 
-      const style = doc.createElement("style");
-      style.textContent = `
+    const printStyle = document.createElement("style");
+    printStyle.id = "kaswarga-receipt-print-style";
+    printStyle.textContent = `
+      #kaswarga-receipt-print-root { display:none !important; }
+      @media print {
         @page { size: 105mm 148mm portrait; margin: 0; }
-        * { box-sizing: border-box !important; }
-        html, body { width:105mm !important; min-width:105mm !important; height:148mm !important; min-height:148mm !important; margin:0 !important; padding:0 !important; overflow:hidden !important; background:#fff !important; }
-        body { display:block !important; }
-        .receipt-backdrop { display:flex !important; position:static !important; inset:auto !important; width:105mm !important; height:148mm !important; min-height:148mm !important; margin:0 !important; padding:0 !important; align-items:flex-start !important; justify-content:center !important; overflow:hidden !important; background:#fff !important; opacity:1 !important; transform:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
-        .receipt-modal { display:block !important; position:static !important; width:105mm !important; max-width:105mm !important; height:148mm !important; max-height:148mm !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; overflow:hidden !important; background:#fff !important; }
-        .receipt-modal-toolbar, .receipt-modal-actions, .receipt-close { display:none !important; }
-        .receipt-print-sheet { display:flex !important; visibility:visible !important; flex-direction:column !important; box-sizing:border-box !important; width:101mm !important; min-width:101mm !important; max-width:101mm !important; height:148mm !important; min-height:148mm !important; max-height:148mm !important; margin:0 auto !important; padding:5mm !important; overflow:hidden !important; position:relative !important; transform:none !important; zoom:1 !important; border:1px solid #d4e5f8 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; color:#152f50 !important; break-inside:avoid !important; page-break-inside:avoid !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-        .receipt-paper-header { display:flex !important; align-items:center !important; gap:12px !important; }
-        .receipt-logo-mark { display:grid !important; place-items:center !important; flex:0 0 43px !important; width:43px !important; height:43px !important; font-size:32px !important; }
-        .receipt-paper-brand { display:grid !important; flex:1 !important; min-width:0 !important; }
-        .receipt-brand-house { flex:0 0 46px !important; width:46px !important; }
-        .receipt-brand-house svg { display:block !important; width:100% !important; height:auto !important; }
-        .receipt-paper-footer { margin-top:auto !important; }
-        @media screen { body { background:#fff !important; } }
-      `;
-      doc.head.appendChild(style);
-      doc.body.appendChild(clone);
+        html, body {
+          width:105mm !important; height:148mm !important; min-height:148mm !important;
+          margin:0 !important; padding:0 !important; overflow:hidden !important;
+          background:#fff !important;
+        }
+        body.kaswarga-printing-receipt > *:not(#kaswarga-receipt-print-root) {
+          display:none !important; visibility:hidden !important;
+        }
+        body.kaswarga-printing-receipt #kaswarga-receipt-print-root {
+          display:flex !important; position:static !important; inset:auto !important;
+          width:105mm !important; height:148mm !important; min-height:148mm !important;
+          margin:0 !important; padding:0 !important; align-items:flex-start !important;
+          justify-content:center !important; overflow:hidden !important;
+          background:#fff !important; opacity:1 !important; transform:none !important;
+        }
+        #kaswarga-receipt-print-root .receipt-print-sheet {
+          display:flex !important; flex:0 0 auto !important; flex-direction:column !important;
+          box-sizing:border-box !important; width:101mm !important; min-width:101mm !important;
+          max-width:101mm !important; height:148mm !important; min-height:148mm !important;
+          max-height:148mm !important; margin:0 auto !important; padding:5mm !important;
+          overflow:hidden !important; background:#fff !important; color:#152f50 !important;
+          border:1px solid #d4e5f8 !important; border-radius:0 !important;
+          box-shadow:none !important; transform:none !important; zoom:1 !important;
+          break-inside:avoid !important; page-break-inside:avoid !important;
+          -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+        }
+        #kaswarga-receipt-print-root .receipt-paper-footer { margin-top:auto !important; }
+        #kaswarga-receipt-print-root, #kaswarga-receipt-print-root * {
+          -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+        }
+      }
+    `;
+    document.head.appendChild(printStyle);
 
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        try { if (printWindow && !printWindow.closed) printWindow.close(); } catch (error) {}
-      };
-      printWindow.onafterprint = finish;
-      printWindow.addEventListener("pagehide", finish, { once: true });
-      printWindow.focus();
-      printWindow.setTimeout(() => {
-        try { printWindow.focus(); printWindow.print(); }
-        catch (error) { finish(); window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi."); }
-      }, 350);
+    let cleaned = false;
+    let printStarted = false;
+    let cleanupTimer = null;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (cleanupTimer) window.clearTimeout(cleanupTimer);
+      document.body.classList.remove("kaswarga-printing-receipt");
+      root.remove();
+      printStyle.remove();
+      window.removeEventListener("afterprint", cleanup);
+      document.removeEventListener("visibilitychange", cleanupWhenReturned);
+    };
+    const cleanupWhenReturned = () => {
+      if (!printStarted || document.visibilityState === "hidden") return;
+      // Android print spooler terkadang tidak mengirim afterprint; pulihkan
+      // DOM ketika aplikasi kembali aktif, bukan ketika dialog baru dibuka.
+      cleanupTimer = window.setTimeout(cleanup, 450);
+    };
+
+    window.addEventListener("afterprint", cleanup, { once: true });
+    document.addEventListener("visibilitychange", cleanupWhenReturned);
+    document.body.classList.add("kaswarga-printing-receipt");
+
+    try {
+      // Harus sinkron dengan klik tombol agar dialog cetak Android tidak diblokir.
+      window.print();
+      printStarted = true;
     } catch (error) {
-      try { if (printWindow && !printWindow.closed) printWindow.close(); } catch (closeError) {}
-      window.alert("Tidak dapat menyiapkan dokumen kuitansi. Silakan coba kembali.");
+      cleanup();
+      window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi.");
     }
   };
 
