@@ -5066,9 +5066,50 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 
 
 function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocationLine, onClose }) {
+  const closeReceiptRef = useRef(onClose);
+  closeReceiptRef.current = onClose;
+
   useEffect(() => {
     document.body.classList.add("receipt-dialog-open");
-    return () => document.body.classList.remove("receipt-dialog-open");
+
+    // Tambahkan satu entri riwayat khusus selama popup kuitansi terbuka.
+    // Tombol Back Android/gestur tepi akan menutup popup, bukan keluar aplikasi.
+    const previousState = window.history.state;
+    const marker = { ...(previousState && typeof previousState === "object" ? previousState : {}), __kaswargaReceiptModal: true };
+    try { window.history.pushState(marker, "", window.location.href); } catch (error) {}
+
+    let closedByBack = false;
+    const closeFromBack = () => {
+      if (closedByBack) return;
+      closedByBack = true;
+      closeReceiptRef.current?.();
+    };
+    const onPopState = () => closeFromBack();
+    const onAndroidBack = (event) => {
+      event?.stopImmediatePropagation?.();
+      closeFromBack();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeFromBack();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("kaswarga:android-back", onAndroidBack);
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("kaswarga:android-back", onAndroidBack);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.classList.remove("receipt-dialog-open");
+      // Jika popup ditutup lewat tombol X, buang entri riwayat modal.
+      // Jika ditutup oleh Back, entri tersebut sudah ter-pop.
+      if (!closedByBack && window.history.state?.__kaswargaReceiptModal) {
+        try { window.history.back(); } catch (error) {}
+      }
+    };
   }, []);
 
   if (!receipt) return null;
@@ -5080,16 +5121,16 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
   const receiptSheetRef = useRef(null);
   const printAction = () => {
     const source = receiptSheetRef.current;
-    if (!source) {
+    const backdrop = source?.closest(".receipt-backdrop");
+    if (!source || !backdrop) {
       window.alert("Pratinjau kuitansi belum siap. Silakan tutup lalu buka kembali kuitansi.");
       return;
     }
 
-    // Dokumen cetak terpisah: aturan @page A4 pada dokumen aplikasi
-    // tidak ikut terbawa ke cetak kuitansi A6.
     let printWindow = null;
     try {
-      printWindow = window.open("", "_blank", "noopener=false,width=800,height=900");
+      // Dokumen terpisah menjaga aturan A4 laporan tetap utuh.
+      printWindow = window.open("", "_blank", "width=800,height=900");
       if (!printWindow) {
         window.alert("Jendela cetak diblokir browser. Izinkan pop-up untuk aplikasi Kas Warga, lalu coba lagi.");
         return;
@@ -5100,66 +5141,58 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       doc.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kuitansi Kas Warga</title></head><body></body></html>`);
       doc.close();
 
-      // Salin stylesheet yang sama dengan aplikasi, tetapi buang seluruh
-      // CSSPageRule (@page) agar aturan A4 laporan tidak memengaruhi kuitansi.
-      const copyRules = (rules) => {
-        let css = "";
-        for (const rule of Array.from(rules || [])) {
-          if (rule.type === 6 || /^@page\b/i.test(rule.cssText || "")) continue;
-          if (rule.cssRules) {
-            const head = rule.conditionText
-              ? (rule.constructor?.name === "CSSMediaRule" ? `@media ${rule.conditionText}` : `@supports ${rule.conditionText}`)
-              : "";
-            css += head ? `${head}{${copyRules(rule.cssRules)}}` : copyRules(rule.cssRules);
-          } else {
-            css += `${rule.cssText}\n`;
-          }
+      // Clone hanya isi popup, lalu salin computed style per elemen.
+      // Ini menjaga desain asli walaupun stylesheet Vite tidak bisa dibaca
+      // dari jendela baru atau aturan CSS berasal dari bundel runtime.
+      const clone = backdrop.cloneNode(true);
+      const copyComputedStyles = (original, copied) => {
+        const computed = window.getComputedStyle(original);
+        for (let i = 0; i < computed.length; i += 1) {
+          const property = computed[i];
+          copied.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
         }
-        return css;
+        const originalChildren = original.children || [];
+        const copiedChildren = copied.children || [];
+        for (let i = 0; i < originalChildren.length; i += 1) {
+          if (copiedChildren[i]) copyComputedStyles(originalChildren[i], copiedChildren[i]);
+        }
       };
-
-      let combinedCss = "";
-      for (const sheet of Array.from(document.styleSheets)) {
-        try { combinedCss += copyRules(sheet.cssRules); }
-        catch (error) { /* stylesheet lintas-origin dilewati; style kuitansi utama biasanya same-origin */ }
-      }
-      // Ambil juga style inline (mis. style hasil Vite/runtime).
-      for (const styleNode of Array.from(document.querySelectorAll("style"))) {
-        try {
-          const rules = styleNode.sheet?.cssRules;
-          if (rules) combinedCss += copyRules(rules);
-        } catch (error) { /* abaikan style yang tidak dapat dibaca */ }
-      }
+      copyComputedStyles(backdrop, clone);
 
       const style = doc.createElement("style");
-      style.textContent = combinedCss + `
+      style.textContent = `
         @page { size: 105mm 148mm portrait; margin: 0; }
-        html, body { width:105mm!important; min-width:105mm!important; height:148mm!important; min-height:148mm!important; margin:0!important; padding:0!important; background:#fff!important; overflow:hidden!important; }
-        body { display:flex!important; align-items:flex-start!important; justify-content:center!important; }
-        .receipt-backdrop { display:flex!important; position:static!important; inset:auto!important; width:105mm!important; height:148mm!important; min-height:148mm!important; margin:0!important; padding:0!important; align-items:flex-start!important; justify-content:center!important; overflow:hidden!important; background:#fff!important; opacity:1!important; transform:none!important; }
-        .receipt-modal { display:block!important; position:static!important; width:105mm!important; max-width:105mm!important; height:148mm!important; max-height:148mm!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; overflow:hidden!important; background:#fff!important; }
-        .receipt-modal-toolbar,.receipt-modal-actions,.receipt-close { display:none!important; }
-        .receipt-print-sheet { display:flex!important; visibility:visible!important; flex-direction:column!important; box-sizing:border-box!important; width:101mm!important; min-width:101mm!important; max-width:101mm!important; height:148mm!important; min-height:148mm!important; max-height:148mm!important; margin:0 auto!important; padding:4mm!important; overflow:hidden!important; position:relative!important; transform:none!important; zoom:1!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:#fff!important; color:#152f50!important; break-inside:avoid!important; page-break-inside:avoid!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-        .receipt-paper-footer { margin-top:auto!important; }
-        @media screen { body { background:#fff!important; } }
+        * { box-sizing: border-box !important; }
+        html, body { width:105mm !important; min-width:105mm !important; height:148mm !important; min-height:148mm !important; margin:0 !important; padding:0 !important; overflow:hidden !important; background:#fff !important; }
+        body { display:block !important; }
+        .receipt-backdrop { display:flex !important; position:static !important; inset:auto !important; width:105mm !important; height:148mm !important; min-height:148mm !important; margin:0 !important; padding:0 !important; align-items:flex-start !important; justify-content:center !important; overflow:hidden !important; background:#fff !important; opacity:1 !important; transform:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+        .receipt-modal { display:block !important; position:static !important; width:105mm !important; max-width:105mm !important; height:148mm !important; max-height:148mm !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; overflow:hidden !important; background:#fff !important; }
+        .receipt-modal-toolbar, .receipt-modal-actions, .receipt-close { display:none !important; }
+        .receipt-print-sheet { display:flex !important; visibility:visible !important; flex-direction:column !important; box-sizing:border-box !important; width:101mm !important; min-width:101mm !important; max-width:101mm !important; height:148mm !important; min-height:148mm !important; max-height:148mm !important; margin:0 auto !important; padding:5mm !important; overflow:hidden !important; position:relative !important; transform:none !important; zoom:1 !important; border:1px solid #d4e5f8 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; color:#152f50 !important; break-inside:avoid !important; page-break-inside:avoid !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+        .receipt-paper-header { display:flex !important; align-items:center !important; gap:12px !important; }
+        .receipt-logo-mark { display:grid !important; place-items:center !important; flex:0 0 43px !important; width:43px !important; height:43px !important; font-size:32px !important; }
+        .receipt-paper-brand { display:grid !important; flex:1 !important; min-width:0 !important; }
+        .receipt-brand-house { flex:0 0 46px !important; width:46px !important; }
+        .receipt-brand-house svg { display:block !important; width:100% !important; height:auto !important; }
+        .receipt-paper-footer { margin-top:auto !important; }
+        @media screen { body { background:#fff !important; } }
       `;
       doc.head.appendChild(style);
+      doc.body.appendChild(clone);
 
-      const backdrop = source.closest(".receipt-backdrop");
-      if (!backdrop) throw new Error("Elemen popup kuitansi tidak ditemukan.");
-      doc.body.appendChild(backdrop.cloneNode(true));
-
+      let finished = false;
       const finish = () => {
+        if (finished) return;
+        finished = true;
         try { if (printWindow && !printWindow.closed) printWindow.close(); } catch (error) {}
       };
       printWindow.onafterprint = finish;
       printWindow.addEventListener("pagehide", finish, { once: true });
       printWindow.focus();
-      // Beri browser waktu menyelesaikan layout dokumen baru sebelum print.
       printWindow.setTimeout(() => {
         try { printWindow.focus(); printWindow.print(); }
         catch (error) { finish(); window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi."); }
-      }, 250);
+      }, 350);
     } catch (error) {
       try { if (printWindow && !printWindow.closed) printWindow.close(); } catch (closeError) {}
       window.alert("Tidak dapat menyiapkan dokumen kuitansi. Silakan coba kembali.");

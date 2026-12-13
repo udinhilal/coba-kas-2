@@ -4627,39 +4627,6 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   .recap-payment-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
-@media print {
-  @page { size: 105mm 148mm; margin: 0; }
-  html, body { width: 105mm !important; height: 148mm !important; min-height: 148mm !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
-  body { display: block !important; }
-  .receipt-modal-toolbar, .receipt-modal-actions, .receipt-close { display: none !important; }
-  .receipt-print-sheet {
-    display: flex !important;
-    flex-direction: column !important;
-    box-sizing: border-box !important;
-    width: 101mm !important;
-    min-width: 101mm !important;
-    max-width: 101mm !important;
-    height: 148mm !important;
-    max-height: 148mm !important;
-    min-height: 148mm !important;
-    zoom: 1 !important;
-    transform: none !important;
-    margin: 0 auto !important;
-    padding: 5mm !important;
-    overflow: visible !important;
-    border: 1px solid #d4e5f8 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-    print-color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
-  .receipt-paper-footer { margin-top: auto !important; }
-  .receipt-paper-header, .receipt-paper-title, .receipt-party-block,
-  .receipt-info-table, .receipt-breakdown, .receipt-total-block,
-  .receipt-signatures, .receipt-paper-footer { break-inside: avoid !important; page-break-inside: avoid !important; }
-}
 
 /* Tambahan kolom nama penyetor/penerima pada form arus kas */
 @media (min-width: 801px) {
@@ -4677,61 +4644,4 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
   .cashflow-entry-panel .expense-form {
     grid-template-columns: minmax(0, 1fr) !important;
   }
-}
-
-
-
-
-/* =====================================================
-   FIX CETAK KUITANSI A6 — gunakan DOM kuitansi asli
-   Hindari cloneNode/print-root yang dapat kehilangan style
-   dan menyebabkan pratinjau Android menjadi blank.
-   ===================================================== */
-@page { size: 105mm 148mm portrait; margin: 0; }
-@media print {
-  html.kaswarga-printing-receipt,
-  body.kaswarga-printing-receipt {
-    width: 105mm !important; height: 148mm !important;
-    min-width: 105mm !important; min-height: 148mm !important;
-    margin: 0 !important; padding: 0 !important;
-    overflow: hidden !important; background: #fff !important;
-  }
-  body.kaswarga-printing-receipt { display: block !important; position: relative !important; }
-  body.kaswarga-printing-receipt > *:not(.receipt-backdrop) {
-    display: none !important; visibility: hidden !important;
-  }
-  body.kaswarga-printing-receipt > .receipt-backdrop {
-    display: flex !important; visibility: visible !important;
-    position: static !important; inset: auto !important;
-    width: 105mm !important; height: 148mm !important; min-height: 148mm !important;
-    margin: 0 !important; padding: 0 !important;
-    align-items: flex-start !important; justify-content: center !important;
-    overflow: hidden !important; background: #fff !important;
-    opacity: 1 !important; transform: none !important;
-  }
-  body.kaswarga-printing-receipt .receipt-modal {
-    display: block !important; visibility: visible !important;
-    position: static !important; width: 105mm !important; max-width: 105mm !important;
-    height: 148mm !important; max-height: 148mm !important;
-    margin: 0 !important; padding: 0 !important; border: 0 !important;
-    border-radius: 0 !important; box-shadow: none !important;
-    overflow: visible !important; background: #fff !important;
-  }
-  body.kaswarga-printing-receipt .receipt-modal-toolbar,
-  body.kaswarga-printing-receipt .receipt-modal-actions,
-  body.kaswarga-printing-receipt .receipt-close { display: none !important; }
-  body.kaswarga-printing-receipt .receipt-print-sheet {
-    display: flex !important; visibility: visible !important;
-    flex-direction: column !important; box-sizing: border-box !important;
-    width: 101mm !important; min-width: 101mm !important; max-width: 101mm !important;
-    height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
-    margin: 0 auto !important; padding: 4mm !important;
-    overflow: hidden !important; position: relative !important;
-    transform: none !important; zoom: 1 !important;
-    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
-    background: #fff !important; color: #152f50 !important;
-    break-inside: avoid !important; page-break-inside: avoid !important;
-    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-  }
-  body.kaswarga-printing-receipt .receipt-paper-footer { margin-top: auto !important; }
 }
