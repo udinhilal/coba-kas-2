@@ -4647,14 +4647,4 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 }
 
 
-/* Kuitansi: akar cetak hanya aktif saat dialog cetak dipanggil. */
-#kaswarga-receipt-print-root { display: none !important; }
-@media print {
-  body.kaswarga-printing-receipt > *:not(#kaswarga-receipt-print-root) {
-    display: none !important;
-    visibility: hidden !important;
-  }
-  body.kaswarga-printing-receipt #kaswarga-receipt-print-root {
-    display: flex !important;
-  }
-}
+/* Cetak kuitansi memakai iframe terisolasi dari src/App.jsx. */

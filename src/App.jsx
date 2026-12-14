@@ -5126,21 +5126,15 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // Cetak langsung dari halaman aplikasi yang sama.
-    // Jangan memakai window.open(): pada Android WebView hal itu dapat membuka
-    // halaman/tab terpisah sehingga setelah kembali popup kuitansi tertinggal
-    // sebagai halaman penuh dan tombol Back tidak kembali ke aplikasi.
-    const oldRoot = document.getElementById("kaswarga-receipt-print-root");
-    const oldStyle = document.getElementById("kaswarga-receipt-print-style");
-    if (oldRoot) oldRoot.remove();
-    if (oldStyle) oldStyle.remove();
+    // Gunakan dokumen cetak terpisah di dalam iframe. Dengan cara ini,
+    // dashboard, backdrop, popup, dan aturan @media print laporan A4
+    // tidak ikut masuk ke dokumen kuitansi.
+    const oldFrame = document.getElementById("kaswarga-receipt-print-frame");
+    if (oldFrame) oldFrame.remove();
 
-    const root = document.createElement("div");
-    root.id = "kaswarga-receipt-print-root";
-    root.setAttribute("aria-hidden", "true");
     const clone = source.cloneNode(true);
 
-    // Bawa seluruh gaya visual dari pratinjau aplikasi ke salinan cetak.
+    // Salin tampilan aktual pratinjau, termasuk gaya pada setiap elemen.
     const copyComputedStyles = (original, copied) => {
       const computed = window.getComputedStyle(original);
       for (let i = 0; i < computed.length; i += 1) {
@@ -5159,8 +5153,8 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     };
     copyComputedStyles(source, clone);
 
-    // Satu lembar kuitansi A6 portrait. Isi dan identitas tetap mengikuti
-    // desain popup aplikasi; hanya ukuran kertas yang disesuaikan.
+    // Ukuran fisik A6 portrait: 105 x 148 mm.
+    // Paksa ukuran setelah menyalin computed style dari pratinjau layar.
     clone.style.setProperty("display", "flex", "important");
     clone.style.setProperty("flex-direction", "column", "important");
     clone.style.setProperty("box-sizing", "border-box", "important");
@@ -5171,7 +5165,7 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     clone.style.setProperty("height", "148mm", "important");
     clone.style.setProperty("min-height", "148mm", "important");
     clone.style.setProperty("max-height", "148mm", "important");
-    clone.style.setProperty("margin", "0 auto", "important");
+    clone.style.setProperty("margin", "0", "important");
     clone.style.setProperty("padding", "5mm", "important");
     clone.style.setProperty("overflow", "hidden", "important");
     clone.style.setProperty("border", "0", "important");
@@ -5180,146 +5174,191 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     clone.style.setProperty("transform", "none", "important");
     clone.style.setProperty("zoom", "1", "important");
 
-    root.appendChild(clone);
-    document.body.appendChild(root);
+    const frame = document.createElement("iframe");
+    frame.id = "kaswarga-receipt-print-frame";
+    frame.title = "Cetak kuitansi A6";
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = [
+      "position:fixed",
+      "left:0",
+      "top:0",
+      "width:105mm",
+      "height:148mm",
+      "border:0",
+      "opacity:0",
+      "pointer-events:none",
+      "z-index:-1"
+    ].join(";");
+    document.body.appendChild(frame);
 
-    const printStyle = document.createElement("style");
-    printStyle.id = "kaswarga-receipt-print-style";
-    printStyle.textContent = `
-      /* Di layar aplikasi, salinan cetak tidak boleh terlihat. */
-      #kaswarga-receipt-print-root { display:none !important; }
+    const printWindow = frame.contentWindow;
+    const printDocument = frame.contentDocument || (printWindow && printWindow.document);
+    if (!printWindow || !printDocument) {
+      frame.remove();
+      window.alert("Dokumen cetak kuitansi tidak dapat disiapkan. Silakan coba kembali.");
+      return;
+    }
 
-      @media print {
-        /* A6 portrait: 105 x 148 mm. Jangan gabungkan ukuran mm dengan kata portrait. */
-        @page { size: A6 portrait; margin: 0; }
+    printDocument.open();
+    printDocument.write(`<!doctype html>
+      <html lang="id">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <title>Kuitansi Kas Warga</title>
+          <style>
+            @page { size: A6 portrait; margin: 0; }
+            html, body {
+              width: 105mm !important;
+              height: 148mm !important;
+              min-width: 105mm !important;
+              min-height: 148mm !important;
+              max-width: 105mm !important;
+              max-height: 148mm !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              overflow: hidden !important;
+              background: #fff !important;
+              background-image: none !important;
+              color: #152f50 !important;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            *, *::before, *::after {
+              box-sizing: border-box !important;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            body { display: block !important; }
+            .receipt-print-sheet {
+              display: flex !important;
+              flex: 0 0 auto !important;
+              flex-direction: column !important;
+              box-sizing: border-box !important;
+              width: 105mm !important;
+              min-width: 105mm !important;
+              max-width: 105mm !important;
+              height: 148mm !important;
+              min-height: 148mm !important;
+              max-height: 148mm !important;
+              margin: 0 !important;
+              padding: 5mm !important;
+              overflow: hidden !important;
+              border: 0 !important;
+              border-radius: 0 !important;
+              box-shadow: none !important;
+              transform: none !important;
+              zoom: 1 !important;
+              background: #fff !important;
+              break-inside: avoid !important;
+              page-break-inside: avoid !important;
+            }
+            /* Tata letak khusus cetak A6: lebih rapat agar seluruh kuitansi muat. */
+            .receipt-paper-header { gap: 8px !important; }
+            .receipt-logo-mark {
+              flex-basis: 36px !important; width: 36px !important; height: 36px !important;
+              border-radius: 9px !important; font-size: 27px !important; padding-right: 3px !important;
+            }
+            .receipt-paper-brand { gap: 2px !important; }
+            .receipt-paper-brand strong { font-size: 14px !important; line-height: 1.1 !important; }
+            .receipt-paper-brand span { font-size: 7px !important; line-height: 1.2 !important; }
+            .receipt-brand-house { flex-basis: 39px !important; width: 39px !important; }
+            .receipt-blue-rule { height: 3px !important; margin: 8px 0 9px !important; }
+            .receipt-paper-title { margin: 0 0 9px !important; }
+            .receipt-paper-title > span { font-size: 6.5px !important; line-height: 1.15 !important; }
+            .receipt-paper-title h2 { margin: 4px 0 2px !important; font-size: 16px !important; line-height: 1.1 !important; }
+            .receipt-paper-title small { font-size: 7px !important; line-height: 1.2 !important; }
+            .receipt-party-block { gap: 2px !important; margin-bottom: 8px !important; padding: 7px 9px !important; }
+            .receipt-party-block span { font-size: 7.5px !important; line-height: 1.15 !important; }
+            .receipt-party-block strong { font-size: 11px !important; line-height: 1.2 !important; }
+            .receipt-party-block small { font-size: 7px !important; line-height: 1.15 !important; }
+            .receipt-info-table { margin: 0 0 7px !important; }
+            .receipt-info-table > div {
+              grid-template-columns: minmax(78px, .8fr) minmax(0, 1.2fr) !important;
+              gap: 5px !important; padding: 4px 1px !important;
+              font-size: 8px !important; line-height: 1.2 !important;
+            }
+            .receipt-info-table b { line-height: 1.2 !important; }
+            .receipt-breakdown { margin: 7px 0 !important; }
+            .receipt-breakdown-head, .receipt-breakdown-row {
+              gap: 7px !important; padding: 4px 2px !important;
+              font-size: 8px !important; line-height: 1.2 !important;
+            }
+            .receipt-breakdown-head { font-size: 7px !important; line-height: 1.15 !important; }
+            .receipt-total-block { gap: 3px !important; margin-top: 8px !important; padding: 9px 11px !important; }
+            .receipt-total-block span { font-size: 7px !important; line-height: 1.15 !important; }
+            .receipt-total-block strong { font-size: 19px !important; line-height: 1.1 !important; }
+            .receipt-total-block small { font-size: 7px !important; line-height: 1.2 !important; }
+            .receipt-thankyou { margin: 8px 0 9px !important; font-size: 7px !important; line-height: 1.3 !important; }
+            .receipt-signatures { gap: 18px !important; margin: 8px 0 !important; }
+            .receipt-signatures span { font-size: 7px !important; line-height: 1.15 !important; }
+            .receipt-signature-space { height: 24px !important; margin-bottom: 4px !important; }
+            .receipt-signatures b { font-size: 7px !important; line-height: 1.15 !important; }
+            .receipt-paper-footer {
+              gap: 6px !important; margin-top: auto !important; padding-top: 6px !important;
+              border-top-width: 1px !important; font-size: 6.5px !important; line-height: 1.2 !important;
+            }
+            .receipt-paper-footer b { font-size: 6.5px !important; }
+          </style>
+        </head>
+        <body></body>
+      </html>`);
+    printDocument.close();
+    printDocument.body.appendChild(clone);
 
-        html,
-        body {
-          width:105mm !important;
-          height:148mm !important;
-          min-height:148mm !important;
-          margin:0 !important;
-          padding:0 !important;
-          overflow:hidden !important;
-          background:#fff !important;
-          background-image:none !important;
-        }
-
-        /* Lepas penguncian viewport popup dan sembunyikan halaman + popup asli. */
-        body.kaswarga-printing-receipt {
-          position:static !important;
-          top:auto !important;
-          left:auto !important;
-          right:auto !important;
-          width:105mm !important;
-          height:148mm !important;
-          overflow:hidden !important;
-          transform:none !important;
-        }
-        body.kaswarga-printing-receipt > *:not(#kaswarga-receipt-print-root),
-        html body.kaswarga-printing-receipt #root,
-        html body.kaswarga-printing-receipt .receipt-backdrop {
-          display:none !important;
-          visibility:hidden !important;
-        }
-
-        /* Satu-satunya elemen yang boleh dicetak adalah salinan kuitansi ini. */
-        html body.kaswarga-printing-receipt #kaswarga-receipt-print-root {
-          display:flex !important;
-          position:relative !important;
-          inset:auto !important;
-          box-sizing:border-box !important;
-          width:105mm !important;
-          min-width:105mm !important;
-          max-width:105mm !important;
-          height:148mm !important;
-          min-height:148mm !important;
-          max-height:148mm !important;
-          margin:0 !important;
-          padding:0 !important;
-          align-items:stretch !important;
-          justify-content:stretch !important;
-          overflow:hidden !important;
-          background:#fff !important;
-          opacity:1 !important;
-          transform:none !important;
-        }
-
-        #kaswarga-receipt-print-root .receipt-print-sheet {
-          display:flex !important;
-          flex:0 0 auto !important;
-          flex-direction:column !important;
-          box-sizing:border-box !important;
-          width:105mm !important;
-          min-width:105mm !important;
-          max-width:105mm !important;
-          height:148mm !important;
-          min-height:148mm !important;
-          max-height:148mm !important;
-          margin:0 !important;
-          padding:5mm !important;
-          overflow:hidden !important;
-          background:#fff !important;
-          color:#152f50 !important;
-          border:0 !important;
-          border-radius:0 !important;
-          box-shadow:none !important;
-          transform:none !important;
-          zoom:1 !important;
-          break-inside:avoid !important;
-          page-break-inside:avoid !important;
-          -webkit-print-color-adjust:exact !important;
-          print-color-adjust:exact !important;
-        }
-
-        #kaswarga-receipt-print-root .receipt-paper-footer { margin-top:auto !important; }
-        #kaswarga-receipt-print-root,
-        #kaswarga-receipt-print-root * {
-          -webkit-print-color-adjust:exact !important;
-          print-color-adjust:exact !important;
-        }
-      }
-    `;
-    document.head.appendChild(printStyle);
+    // Jika rincian transaksi masih lebih panjang dari A6, sesuaikan tinggi
+    // secara proporsional agar tidak terpotong dan tetap satu halaman.
+    const naturalHeight = clone.scrollHeight;
+    const pageHeight = clone.clientHeight;
+    if (naturalHeight > pageHeight + 2 && pageHeight > 0) {
+      const fitScale = Math.min(1, pageHeight / naturalHeight);
+      clone.style.setProperty("height", `${naturalHeight}px`, "important");
+      clone.style.setProperty("min-height", `${naturalHeight}px`, "important");
+      clone.style.setProperty("max-height", "none", "important");
+      clone.style.setProperty("transform", `scaleY(${fitScale})`, "important");
+      clone.style.setProperty("transform-origin", "top left", "important");
+    }
 
     let cleaned = false;
-    let printStarted = false;
-    let hasBeenHidden = false;
-    let cleanupTimer = null;
     let safetyCleanupTimer = null;
+    let returnCleanupTimer = null;
+    let printStarted = false;
+    let pageWasHidden = false;
+
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
-      if (cleanupTimer) window.clearTimeout(cleanupTimer);
       if (safetyCleanupTimer) window.clearTimeout(safetyCleanupTimer);
-      document.body.classList.remove("kaswarga-printing-receipt");
-      root.remove();
-      printStyle.remove();
+      if (returnCleanupTimer) window.clearTimeout(returnCleanupTimer);
+      printWindow.removeEventListener("afterprint", cleanup);
       window.removeEventListener("afterprint", cleanup);
       document.removeEventListener("visibilitychange", cleanupWhenReturned);
+      frame.remove();
     };
+
     const cleanupWhenReturned = () => {
       if (document.visibilityState === "hidden") {
-        hasBeenHidden = true;
+        pageWasHidden = true;
         return;
       }
-      if (!printStarted || !hasBeenHidden) return;
-      // Android kadang menampilkan pratinjau sebagai panel native tanpa
-      // afterprint. Jangan hapus salinan saat Chrome masih menyiapkan pratinjau.
-      if (cleanupTimer) window.clearTimeout(cleanupTimer);
-      cleanupTimer = window.setTimeout(cleanup, 12000);
+      if (!printStarted || !pageWasHidden) return;
+      // Beberapa versi Chrome Android tidak mengirim afterprint untuk iframe.
+      // Bersihkan setelah pengguna kembali dari panel cetak native.
+      if (returnCleanupTimer) window.clearTimeout(returnCleanupTimer);
+      returnCleanupTimer = window.setTimeout(cleanup, 1500);
     };
 
+    printWindow.addEventListener("afterprint", cleanup, { once: true });
     window.addEventListener("afterprint", cleanup, { once: true });
     document.addEventListener("visibilitychange", cleanupWhenReturned);
-    document.body.classList.add("kaswarga-printing-receipt");
 
     try {
-      // Harus sinkron dengan klik tombol agar dialog cetak Android tidak diblokir.
-      window.print();
+      // Panggil sinkron dari klik pengguna agar dialog cetak Android diizinkan.
+      printWindow.focus();
       printStarted = true;
-      // Pengaman jika browser Android tidak mengirim afterprint/visibilitychange.
-      safetyCleanupTimer = window.setTimeout(cleanup, 60000);
+      printWindow.print();
+      // Pengaman jika browser tidak mengirim afterprint maupun visibilitychange.
+      safetyCleanupTimer = window.setTimeout(cleanup, 120000);
     } catch (error) {
       cleanup();
       window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi.");
