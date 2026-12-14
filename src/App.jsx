@@ -5165,16 +5165,16 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     clone.style.setProperty("flex-direction", "column", "important");
     clone.style.setProperty("box-sizing", "border-box", "important");
     clone.style.setProperty("flex", "0 0 auto", "important");
-    clone.style.setProperty("width", "101mm", "important");
-    clone.style.setProperty("min-width", "101mm", "important");
-    clone.style.setProperty("max-width", "101mm", "important");
+    clone.style.setProperty("width", "105mm", "important");
+    clone.style.setProperty("min-width", "105mm", "important");
+    clone.style.setProperty("max-width", "105mm", "important");
     clone.style.setProperty("height", "148mm", "important");
     clone.style.setProperty("min-height", "148mm", "important");
     clone.style.setProperty("max-height", "148mm", "important");
     clone.style.setProperty("margin", "0 auto", "important");
     clone.style.setProperty("padding", "5mm", "important");
     clone.style.setProperty("overflow", "hidden", "important");
-    clone.style.setProperty("border", "1px solid #d4e5f8", "important");
+    clone.style.setProperty("border", "0", "important");
     clone.style.setProperty("border-radius", "0", "important");
     clone.style.setProperty("box-shadow", "none", "important");
     clone.style.setProperty("transform", "none", "important");
@@ -5186,38 +5186,97 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     const printStyle = document.createElement("style");
     printStyle.id = "kaswarga-receipt-print-style";
     printStyle.textContent = `
+      /* Di layar aplikasi, salinan cetak tidak boleh terlihat. */
       #kaswarga-receipt-print-root { display:none !important; }
+
       @media print {
-        @page { size: 105mm 148mm portrait; margin: 0; }
-        html, body {
-          width:105mm !important; height:148mm !important; min-height:148mm !important;
-          margin:0 !important; padding:0 !important; overflow:hidden !important;
+        /* A6 portrait: 105 x 148 mm. Jangan gabungkan ukuran mm dengan kata portrait. */
+        @page { size: A6 portrait; margin: 0; }
+
+        html,
+        body {
+          width:105mm !important;
+          height:148mm !important;
+          min-height:148mm !important;
+          margin:0 !important;
+          padding:0 !important;
+          overflow:hidden !important;
           background:#fff !important;
+          background-image:none !important;
         }
-        body.kaswarga-printing-receipt > *:not(#kaswarga-receipt-print-root) {
-          display:none !important; visibility:hidden !important;
+
+        /* Lepas penguncian viewport popup dan sembunyikan halaman + popup asli. */
+        body.kaswarga-printing-receipt {
+          position:static !important;
+          top:auto !important;
+          left:auto !important;
+          right:auto !important;
+          width:105mm !important;
+          height:148mm !important;
+          overflow:hidden !important;
+          transform:none !important;
         }
-        body.kaswarga-printing-receipt #kaswarga-receipt-print-root {
-          display:flex !important; position:static !important; inset:auto !important;
-          width:105mm !important; height:148mm !important; min-height:148mm !important;
-          margin:0 !important; padding:0 !important; align-items:flex-start !important;
-          justify-content:center !important; overflow:hidden !important;
-          background:#fff !important; opacity:1 !important; transform:none !important;
+        body.kaswarga-printing-receipt > *:not(#kaswarga-receipt-print-root),
+        html body.kaswarga-printing-receipt #root,
+        html body.kaswarga-printing-receipt .receipt-backdrop {
+          display:none !important;
+          visibility:hidden !important;
         }
+
+        /* Satu-satunya elemen yang boleh dicetak adalah salinan kuitansi ini. */
+        html body.kaswarga-printing-receipt #kaswarga-receipt-print-root {
+          display:flex !important;
+          position:relative !important;
+          inset:auto !important;
+          box-sizing:border-box !important;
+          width:105mm !important;
+          min-width:105mm !important;
+          max-width:105mm !important;
+          height:148mm !important;
+          min-height:148mm !important;
+          max-height:148mm !important;
+          margin:0 !important;
+          padding:0 !important;
+          align-items:stretch !important;
+          justify-content:stretch !important;
+          overflow:hidden !important;
+          background:#fff !important;
+          opacity:1 !important;
+          transform:none !important;
+        }
+
         #kaswarga-receipt-print-root .receipt-print-sheet {
-          display:flex !important; flex:0 0 auto !important; flex-direction:column !important;
-          box-sizing:border-box !important; width:101mm !important; min-width:101mm !important;
-          max-width:101mm !important; height:148mm !important; min-height:148mm !important;
-          max-height:148mm !important; margin:0 auto !important; padding:5mm !important;
-          overflow:hidden !important; background:#fff !important; color:#152f50 !important;
-          border:1px solid #d4e5f8 !important; border-radius:0 !important;
-          box-shadow:none !important; transform:none !important; zoom:1 !important;
-          break-inside:avoid !important; page-break-inside:avoid !important;
-          -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+          display:flex !important;
+          flex:0 0 auto !important;
+          flex-direction:column !important;
+          box-sizing:border-box !important;
+          width:105mm !important;
+          min-width:105mm !important;
+          max-width:105mm !important;
+          height:148mm !important;
+          min-height:148mm !important;
+          max-height:148mm !important;
+          margin:0 !important;
+          padding:5mm !important;
+          overflow:hidden !important;
+          background:#fff !important;
+          color:#152f50 !important;
+          border:0 !important;
+          border-radius:0 !important;
+          box-shadow:none !important;
+          transform:none !important;
+          zoom:1 !important;
+          break-inside:avoid !important;
+          page-break-inside:avoid !important;
+          -webkit-print-color-adjust:exact !important;
+          print-color-adjust:exact !important;
         }
+
         #kaswarga-receipt-print-root .receipt-paper-footer { margin-top:auto !important; }
-        #kaswarga-receipt-print-root, #kaswarga-receipt-print-root * {
-          -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+        #kaswarga-receipt-print-root,
+        #kaswarga-receipt-print-root * {
+          -webkit-print-color-adjust:exact !important;
+          print-color-adjust:exact !important;
         }
       }
     `;
@@ -5225,11 +5284,14 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
 
     let cleaned = false;
     let printStarted = false;
+    let hasBeenHidden = false;
     let cleanupTimer = null;
+    let safetyCleanupTimer = null;
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
       if (cleanupTimer) window.clearTimeout(cleanupTimer);
+      if (safetyCleanupTimer) window.clearTimeout(safetyCleanupTimer);
       document.body.classList.remove("kaswarga-printing-receipt");
       root.remove();
       printStyle.remove();
@@ -5237,10 +5299,15 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       document.removeEventListener("visibilitychange", cleanupWhenReturned);
     };
     const cleanupWhenReturned = () => {
-      if (!printStarted || document.visibilityState === "hidden") return;
-      // Android print spooler terkadang tidak mengirim afterprint; pulihkan
-      // DOM ketika aplikasi kembali aktif, bukan ketika dialog baru dibuka.
-      cleanupTimer = window.setTimeout(cleanup, 450);
+      if (document.visibilityState === "hidden") {
+        hasBeenHidden = true;
+        return;
+      }
+      if (!printStarted || !hasBeenHidden) return;
+      // Android kadang menampilkan pratinjau sebagai panel native tanpa
+      // afterprint. Jangan hapus salinan saat Chrome masih menyiapkan pratinjau.
+      if (cleanupTimer) window.clearTimeout(cleanupTimer);
+      cleanupTimer = window.setTimeout(cleanup, 12000);
     };
 
     window.addEventListener("afterprint", cleanup, { once: true });
@@ -5251,6 +5318,8 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       // Harus sinkron dengan klik tombol agar dialog cetak Android tidak diblokir.
       window.print();
       printStarted = true;
+      // Pengaman jika browser Android tidak mengirim afterprint/visibilitychange.
+      safetyCleanupTimer = window.setTimeout(cleanup, 60000);
     } catch (error) {
       cleanup();
       window.alert("Dialog cetak tidak dapat dibuka. Silakan coba lagi.");
