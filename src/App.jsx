@@ -427,7 +427,19 @@ export default function App({ user, onSignOut }) {
   const [residentFilter, setResidentFilter] = useState("Semua blok");
   const [residentSubFilter, setResidentSubFilter] = useState("Semua sub blok");
   const [notice, setNotice] = useState("");
-  const [receiptData, setReceiptData] = useState(null);
+  const [receiptData, setReceiptData] = useState(() => {
+    // Cadangan jika WebView tidak memulihkan halaman aplikasi dari bfcache
+    // setelah dokumen cetak A6 ditutup.
+    try {
+      const pending = sessionStorage.getItem("kaswarga-pending-receipt-after-print");
+      if (!pending) return null;
+      sessionStorage.removeItem("kaswarga-pending-receipt-after-print");
+      const parsed = JSON.parse(pending);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (error) {
+      return null;
+    }
+  });
   const openReceipt = (kind, record) => {
     if (!record) return;
     const isPayment = kind === "payment";
@@ -528,6 +540,13 @@ export default function App({ user, onSignOut }) {
       return;
     }
 
+    // Popup kuitansi adalah lapisan teratas. Back Android/gestur harus
+    // menutup popup ini dahulu, bukan berpindah menu atau keluar aplikasi.
+    if (receiptData) {
+      setReceiptData(null);
+      return;
+    }
+
     // Tutup panel navigasi mobile sebelum meninggalkan halaman.
     if (mobileMoreOpen) {
       setMobileMoreOpen(false);
@@ -564,6 +583,19 @@ export default function App({ user, onSignOut }) {
   };
 
   useEffect(() => {
+    const clearPendingReceiptRestore = () => {
+      try { sessionStorage.removeItem("kaswarga-pending-receipt-after-print"); } catch (error) {}
+      const previousPrintUrl = window.__kasWargaReceiptPrintBlobUrl;
+      if (previousPrintUrl) {
+        try { URL.revokeObjectURL(previousPrintUrl); } catch (error) {}
+        delete window.__kasWargaReceiptPrintBlobUrl;
+      }
+    };
+    window.addEventListener("pageshow", clearPendingReceiptRestore);
+    return () => window.removeEventListener("pageshow", clearPendingReceiptRestore);
+  }, []);
+
+  useEffect(() => {
     const onAndroidBack = () => handleAppBack();
     window.addEventListener('kaswarga:android-back', onAndroidBack);
     return () => window.removeEventListener('kaswarga:android-back', onAndroidBack);
@@ -574,6 +606,7 @@ export default function App({ user, onSignOut }) {
     mobileMoreOpen,
     mobileMenuOpen,
     settingsOpen,
+    receiptData,
   ]);
 
   useEffect(() => {
@@ -5065,6 +5098,287 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 }
 
 
+const KASWARGA_RECEIPT_PRINT_CSS = String.raw`
+.receipt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000 !important;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(9, 28, 53, .62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.receipt-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: min(100%, 690px);
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid #d7e6f7;
+  border-radius: 20px;
+  background: #f3f8ff;
+  box-shadow: 0 25px 80px rgba(4, 25, 54, .32);
+  color: #173b65;
+}
+.receipt-modal-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 0 0 auto;
+}
+.receipt-modal-toolbar h2 {
+  margin: 4px 0 3px;
+  color: #123663;
+  font-size: 20px;
+  font-weight: 800;
+}
+.receipt-modal-toolbar p {
+  margin: 0;
+  color: #647b98;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.receipt-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d4e2f2;
+  border-radius: 11px;
+  background: #fff;
+  color: #31577f;
+  cursor: pointer;
+}
+.receipt-print-sheet {
+  width: min(100%, 397px);
+  min-height: 560px;
+  max-height: 100%;
+  flex: 1 1 auto;
+  align-self: center;
+  overflow: auto;
+  padding: 27px 30px 22px;
+  border: 1px solid #d4e5f8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(29, 78, 128, .09);
+  color: #152f50;
+  font-family: Inter, 'DM Sans', Arial, sans-serif;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.receipt-paper-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.receipt-logo-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #1688ef, #073d89 76%);
+  color: #fff;
+  font-size: 39px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.12em;
+  padding-right: 5px;
+  box-shadow: 0 7px 16px rgba(18, 101, 183, .2), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.receipt-paper-brand {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.receipt-paper-brand strong {
+  color: #123d76;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.receipt-paper-brand span {
+  color: #526d8d;
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.receipt-brand-house {
+  flex: 0 0 58px;
+  width: 58px;
+  color: #58a9e8;
+}
+.receipt-brand-house svg { display: block; width: 100%; height: auto; }
+.receipt-blue-rule {
+  height: 4px;
+  margin: 16px 0 17px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #06458f, #1688ef 68%, #72d5f4);
+}
+.receipt-paper-title { text-align: center; margin: 0 0 19px; }
+.receipt-paper-title > span {
+  display: block;
+  color: #6380a1;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.receipt-paper-title h2 {
+  margin: 6px 0 4px;
+  color: #123f78;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: .015em;
+}
+.receipt-expense .receipt-paper-title h2 { color: #174a76; }
+.receipt-paper-title small { color: #7186a0; font-size: 9px; font-weight: 600; }
+.receipt-party-block {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 13px;
+  padding: 12px 14px;
+  border-left: 4px solid #1688ef;
+  border-radius: 0 10px 10px 0;
+  background: #eef6ff;
+}
+.receipt-expense .receipt-party-block {
+  border-left-color: #d28b42;
+  background: #fff7ed;
+}
+.receipt-party-block span { color: #627b99; font-size: 10px; }
+.receipt-party-block strong { color: #173b65; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.receipt-party-block small { color: #7186a0; font-size: 9px; }
+.receipt-info-table { display: grid; gap: 0; margin: 0 0 12px; }
+.receipt-info-table > div {
+  display: grid;
+  grid-template-columns: minmax(105px, .85fr) minmax(0, 1.5fr);
+  gap: 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid #e8eff7;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.receipt-info-table span { color: #7186a0; }
+.receipt-info-table b { color: #203d5e; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.receipt-breakdown { margin: 12px 0; }
+.receipt-breakdown-head, .receipt-breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 3px;
+  font-size: 10px;
+}
+.receipt-breakdown-head {
+  border-bottom: 1px solid #cdddf0;
+  color: #557494;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.receipt-breakdown-row { border-bottom: 1px dashed #e5edf6; color: #526d8d; }
+.receipt-breakdown-row b { color: #203d5e; white-space: nowrap; }
+.receipt-total-block {
+  display: grid;
+  gap: 5px;
+  margin-top: 15px;
+  padding: 14px 16px;
+  border: 1px solid #c7def8;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #eaf4ff, #f7fbff);
+}
+.receipt-expense .receipt-total-block { border-color: #f1d5b6; background: linear-gradient(110deg, #fff4e8, #fffaf4); }
+.receipt-total-block span { color: #5d7898; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+.receipt-total-block strong { color: #103e78; font-size: 25px; line-height: 1.15; font-weight: 900; letter-spacing: -.04em; }
+.receipt-expense .receipt-total-block strong { color: #9a5a21; }
+.receipt-total-block small { color: #627b99; font-size: 9px; line-height: 1.45; }
+.receipt-thankyou { margin: 15px 0 18px; color: #6b8099; font-size: 9px; line-height: 1.55; text-align: center; font-style: italic; }
+.receipt-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 15px 0 17px; text-align: center; }
+.receipt-signatures > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.receipt-signatures span { color: #687f9a; font-size: 9px; font-weight: 700; }
+.receipt-signature-space { width: 100%; height: 48px; border-bottom: 1px solid #9fb2c8; margin-bottom: 5px; }
+.receipt-signatures b { color: #385777; font-size: 9px; font-weight: 700; overflow-wrap: anywhere; }
+.receipt-paper-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 2px solid #d5e8fb;
+  color: #879bb2;
+  font-size: 8px;
+}
+.receipt-paper-footer b { color: #38628e; white-space: nowrap; }
+.receipt-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.receipt-modal-actions p { margin: 0; color: #6d829e; font-size: 10px; line-height: 1.4; }
+.receipt-modal-actions > div { display: flex; gap: 8px; flex: 0 0 auto; }
+.receipt-modal-actions button { min-height: 42px; padding: 0 14px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; white-space: nowrap; }
+.receipt-action-btn {
+  min-height: 40px;
+  padding: 0 13px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #8bb9e8;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff, #f1f7ff);
+  color: #14579c;
+  font: 700 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.receipt-action-btn:hover { background: #e8f3ff; border-color: #4b98df; }
+.cashflow-receipt-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cashflow-receipt-actions .receipt-action-btn { grid-column: 1 / -1; }
+.cashflow-receipt-actions button { width: 100%; min-width: 0; }
+.recap-payment-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.recap-payment-actions button { width: 100%; min-width: 0; }
+@media (max-width: 560px) {
+  .receipt-backdrop { padding: 8px; align-items: center; }
+  .receipt-modal { width: 100%; max-height: 96vh; max-height: 96dvh; padding: 11px; gap: 9px; border-radius: 16px; }
+  .receipt-modal-toolbar h2 { font-size: 17px; }
+  .receipt-modal-toolbar p { font-size: 9px; }
+  .receipt-print-sheet { width: min(100%, 397px); min-height: 560px; padding: 17px 16px 14px; border-radius: 9px; }
+  .receipt-logo-mark { flex-basis: 43px; width: 43px; height: 43px; font-size: 32px; border-radius: 12px; }
+  .receipt-paper-brand strong { font-size: 16px; }
+  .receipt-paper-brand span { font-size: 8px; }
+  .receipt-brand-house { flex-basis: 46px; width: 46px; }
+  .receipt-blue-rule { margin: 11px 0 13px; }
+  .receipt-paper-title { margin-bottom: 13px; }
+  .receipt-paper-title h2 { font-size: 18px; }
+  .receipt-party-block { padding: 9px 11px; }
+  .receipt-info-table > div { grid-template-columns: minmax(90px, .8fr) minmax(0, 1.3fr); gap: 8px; padding: 6px 1px; font-size: 9px; }
+  .receipt-total-block { padding: 11px 13px; }
+  .receipt-total-block strong { font-size: 22px; }
+  .receipt-signature-space { height: 37px; }
+  .receipt-modal-actions { flex-direction: column; align-items: stretch; }
+  .receipt-modal-actions p { text-align: center; }
+  .receipt-modal-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .receipt-modal-actions button { padding: 0 8px; font-size: 11px; }
+  .cashflow-receipt-actions { grid-template-columns: 1fr !important; }
+  .cashflow-receipt-actions .receipt-action-btn { grid-column: auto; }
+  .recap-payment-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+`;
+
 function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocationLine, onClose }) {
   const closeReceiptRef = useRef(onClose);
   closeReceiptRef.current = onClose;
@@ -5085,10 +5399,6 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       closeReceiptRef.current?.();
     };
     const onPopState = () => closeFromBack();
-    const onAndroidBack = (event) => {
-      event?.stopImmediatePropagation?.();
-      closeFromBack();
-    };
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -5096,12 +5406,10 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       }
     };
     window.addEventListener("popstate", onPopState);
-    window.addEventListener("kaswarga:android-back", onAndroidBack);
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("kaswarga:android-back", onAndroidBack);
       window.removeEventListener("keydown", onKeyDown);
       document.body.classList.remove("receipt-dialog-open");
       // Jika popup ditutup lewat tombol X, buang entri riwayat modal.
@@ -5126,138 +5434,34 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // PENTING: jangan mencetak dari dokumen aplikasi utama.
-    // Chrome Android sebelumnya tetap menangkap dashboard/backdrop meskipun
-    // elemen tersebut disembunyikan dengan CSS. Buat dokumen top-level baru
-    // yang hanya memuat satu elemen kuitansi.
-    let printWindow = null;
+    // Cetak melalui dokumen sementara di TAB YANG SAMA. V5 memakai window.open()
+    // yang pada perangkat tertentu melempar halaman ke Mi Browser/aplikasi lain;
+    // akibatnya pengguna tertinggal di halaman cetak dan sulit kembali ke popup.
+    // Blob URL menjaga dokumen cetak tetap terisolasi, tetapi riwayat sebelumnya
+    // tetap berisi aplikasi + popup kuitansi.
     try {
-      // Dibuka langsung dari klik pengguna agar tidak dianggap popup otomatis.
-      printWindow = window.open("", "_blank");
-    } catch (error) {
-      printWindow = null;
-    }
-
-    if (!printWindow) {
-      window.alert(
-        "Jendela cetak diblokir oleh browser. Izinkan pop-up untuk aplikasi Kas Warga, lalu tekan Simpan PDF atau Cetak kembali."
-      );
-      return;
-    }
-
-    try {
-      const printDocument = printWindow.document;
-      printDocument.open();
-      printDocument.write(`<!doctype html>
-        <html lang="id">
-          <head>
-            <meta charset="utf-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-            <title>Kuitansi Kas Warga</title>
-          </head>
-          <body></body>
-        </html>`);
-      printDocument.close();
-
-      // Salin stylesheet aplikasi supaya desain kuitansi tetap sama.
-      // Tidak ada komponen dashboard, modal, backdrop, atau navbar di dokumen ini.
-      const pendingStylesheets = [];
-      Array.from(document.querySelectorAll('link[rel~="stylesheet"]')).forEach((link) => {
-        const copiedLink = printDocument.createElement("link");
-        copiedLink.rel = "stylesheet";
-        copiedLink.href = link.href;
-        if (link.media) copiedLink.media = link.media;
-        pendingStylesheets.push(new Promise((resolve) => {
-          let settled = false;
-          const finish = () => {
-            if (settled) return;
-            settled = true;
-            resolve();
-          };
-          copiedLink.addEventListener("load", finish, { once: true });
-          copiedLink.addEventListener("error", finish, { once: true });
-          printWindow.setTimeout(finish, 2500);
-        }));
-        printDocument.head.appendChild(copiedLink);
-      });
-
-      // Salin style tag lokal yang mungkin dibuat Vite atau aplikasi.
-      Array.from(document.querySelectorAll("style")).forEach((style) => {
-        const copiedStyle = printDocument.createElement("style");
-        copiedStyle.textContent = style.textContent || "";
-        printDocument.head.appendChild(copiedStyle);
-      });
-
-      const clone = source.cloneNode(true);
-
-      // Salin computed style agar tata letak kuitansi tetap identik dengan
-      // pratinjau walaupun halaman cetak tidak memiliki React/App shell.
-      const copyComputedStyles = (original, copied) => {
-        const computed = window.getComputedStyle(original);
-        for (let i = 0; i < computed.length; i += 1) {
-          const property = computed[i];
-          copied.style.setProperty(
-            property,
-            computed.getPropertyValue(property),
-            computed.getPropertyPriority(property)
-          );
-        }
-        const originalChildren = original.children || [];
-        const copiedChildren = copied.children || [];
-        for (let i = 0; i < originalChildren.length; i += 1) {
-          if (copiedChildren[i]) copyComputedStyles(originalChildren[i], copiedChildren[i]);
-        }
-      };
-      copyComputedStyles(source, clone);
-
-      const setImportant = (element, values) => {
-        Object.entries(values).forEach(([property, value]) => {
-          element.style.setProperty(property, value, "important");
-        });
-      };
-      setImportant(clone, {
-        display: "flex",
-        "flex-direction": "column",
-        "box-sizing": "border-box",
-        flex: "0 0 auto",
-        width: "105mm",
-        "min-width": "105mm",
-        "max-width": "105mm",
-        height: "148mm",
-        "min-height": "148mm",
-        "max-height": "148mm",
-        margin: "0",
-        padding: "5mm",
-        overflow: "hidden",
-        border: "0",
-        "border-radius": "0",
-        "box-shadow": "none",
-        transform: "none",
-        zoom: "1",
-        background: "#fff",
-        color: "#152f50",
-      });
-
-      const printStyle = printDocument.createElement("style");
-      printStyle.textContent = `
-        @page { size: 105mm 148mm; margin: 0; }
+      const receiptClone = source.cloneNode(true);
+      const pageStyles = `
         * { box-sizing: border-box; }
         html, body {
           width: 105mm !important;
           min-width: 105mm !important;
-          max-width: 105mm !important;
-          min-height: 148mm !important;
           margin: 0 !important;
           padding: 0 !important;
-          background: #fff !important;
+          background: #eaf1f9 !important;
           color: #152f50 !important;
           font-family: Inter, 'DM Sans', Arial, sans-serif !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
         body {
-          display: block !important;
-          overflow: visible !important;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 12px;
+          padding: 0 !important;
         }
         .receipt-print-sheet {
           display: flex !important;
@@ -5270,136 +5474,180 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
           height: 148mm !important;
           min-height: 148mm !important;
           max-height: 148mm !important;
+          align-self: center !important;
           margin: 0 !important;
-          padding: 5mm !important;
+          padding: 4.5mm 5mm 4mm !important;
           overflow: hidden !important;
-          border: 0 !important;
-          border-radius: 0 !important;
-          box-shadow: none !important;
-          transform: none !important;
-          zoom: 1 !important;
+          border: 1px solid #d4e5f8 !important;
+          border-radius: 3mm !important;
           background: #fff !important;
+          box-shadow: 0 8px 24px rgba(29, 78, 128, .12) !important;
           color: #152f50 !important;
+          font-family: Inter, 'DM Sans', Arial, sans-serif !important;
           break-inside: avoid !important;
           page-break-inside: avoid !important;
+        }
+        .receipt-print-sheet, .receipt-print-sheet * {
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        .receipt-paper-header { gap: 8px !important; }
+        .receipt-paper-header { gap: 10px !important; }
         .receipt-logo-mark {
-          flex-basis: 36px !important; width: 36px !important; height: 36px !important;
-          border-radius: 9px !important; font-size: 27px !important; padding-right: 3px !important;
+          flex-basis: 46px !important; width: 46px !important; height: 46px !important;
+          border-radius: 12px !important; font-size: 33px !important; padding-right: 4px !important;
         }
         .receipt-paper-brand { gap: 2px !important; }
-        .receipt-paper-brand strong { font-size: 14px !important; line-height: 1.1 !important; }
-        .receipt-paper-brand span { font-size: 7px !important; line-height: 1.2 !important; }
-        .receipt-brand-house { flex-basis: 39px !important; width: 39px !important; }
-        .receipt-blue-rule { height: 3px !important; margin: 8px 0 9px !important; }
-        .receipt-paper-title { margin: 0 0 9px !important; }
+        .receipt-paper-brand strong { font-size: 16px !important; line-height: 1.12 !important; }
+        .receipt-paper-brand span { font-size: 7.5px !important; line-height: 1.2 !important; }
+        .receipt-brand-house { flex-basis: 43px !important; width: 43px !important; }
+        .receipt-blue-rule { height: 3px !important; margin: 9px 0 10px !important; }
+        .receipt-paper-title { margin: 0 0 10px !important; }
         .receipt-paper-title > span { font-size: 6.5px !important; line-height: 1.15 !important; }
-        .receipt-paper-title h2 { margin: 4px 0 2px !important; font-size: 16px !important; line-height: 1.1 !important; }
+        .receipt-paper-title h2 { margin: 4px 0 3px !important; font-size: 17px !important; line-height: 1.1 !important; }
         .receipt-paper-title small { font-size: 7px !important; line-height: 1.2 !important; }
         .receipt-party-block { gap: 2px !important; margin-bottom: 8px !important; padding: 7px 9px !important; }
-        .receipt-party-block span { font-size: 7.5px !important; line-height: 1.15 !important; }
+        .receipt-party-block span { font-size: 7.2px !important; line-height: 1.15 !important; }
         .receipt-party-block strong { font-size: 11px !important; line-height: 1.2 !important; }
-        .receipt-party-block small { font-size: 7px !important; line-height: 1.15 !important; }
-        .receipt-info-table { margin: 0 0 7px !important; }
+        .receipt-party-block small { font-size: 6.8px !important; line-height: 1.15 !important; }
+        .receipt-info-table { margin: 0 0 6px !important; }
         .receipt-info-table > div {
           grid-template-columns: minmax(78px, .8fr) minmax(0, 1.2fr) !important;
           gap: 5px !important; padding: 4px 1px !important;
-          font-size: 8px !important; line-height: 1.2 !important;
+          font-size: 7.5px !important; line-height: 1.18 !important;
         }
-        .receipt-info-table b { line-height: 1.2 !important; }
-        .receipt-breakdown { margin: 7px 0 !important; }
+        .receipt-info-table b { line-height: 1.18 !important; }
+        .receipt-breakdown { margin: 6px 0 !important; }
         .receipt-breakdown-head, .receipt-breakdown-row {
-          gap: 7px !important; padding: 4px 2px !important;
-          font-size: 8px !important; line-height: 1.2 !important;
+          gap: 6px !important; padding: 4px 2px !important;
+          font-size: 7.5px !important; line-height: 1.18 !important;
         }
-        .receipt-breakdown-head { font-size: 7px !important; line-height: 1.15 !important; }
-        .receipt-total-block { gap: 3px !important; margin-top: 8px !important; padding: 9px 11px !important; }
-        .receipt-total-block span { font-size: 7px !important; line-height: 1.15 !important; }
+        .receipt-breakdown-head { font-size: 6.8px !important; line-height: 1.15 !important; }
+        .receipt-total-block {
+          gap: 3px !important; margin-top: 7px !important; padding: 8px 10px !important;
+          border-radius: 9px !important;
+        }
+        .receipt-total-block span { font-size: 6.8px !important; line-height: 1.15 !important; }
         .receipt-total-block strong { font-size: 19px !important; line-height: 1.1 !important; }
-        .receipt-total-block small { font-size: 7px !important; line-height: 1.2 !important; }
-        .receipt-thankyou { margin: 8px 0 9px !important; font-size: 7px !important; line-height: 1.3 !important; }
-        .receipt-signatures { gap: 18px !important; margin: 8px 0 !important; }
-        .receipt-signatures span { font-size: 7px !important; line-height: 1.15 !important; }
-        .receipt-signature-space { height: 24px !important; margin-bottom: 4px !important; }
-        .receipt-signatures b { font-size: 7px !important; line-height: 1.15 !important; }
+        .receipt-total-block small { font-size: 6.8px !important; line-height: 1.2 !important; }
+        .receipt-thankyou { margin: 7px 0 8px !important; font-size: 6.8px !important; line-height: 1.25 !important; }
+        .receipt-signatures { gap: 16px !important; margin: 7px 0 !important; }
+        .receipt-signatures span { font-size: 6.8px !important; line-height: 1.15 !important; }
+        .receipt-signature-space { height: 21px !important; margin-bottom: 4px !important; }
+        .receipt-signatures b { font-size: 6.8px !important; line-height: 1.15 !important; }
         .receipt-paper-footer {
           gap: 6px !important; margin-top: auto !important; padding-top: 6px !important;
-          border-top-width: 1px !important; font-size: 6.5px !important; line-height: 1.2 !important;
+          border-top: 1px solid #d5e8fb !important; font-size: 6px !important; line-height: 1.2 !important;
         }
-        .receipt-paper-footer b { font-size: 6.5px !important; }
+        .receipt-paper-footer b { font-size: 6px !important; }
+        #receipt-print-return-wrap {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 7px;
+          margin: 12px 0 22px;
+          padding: 0 12px;
+          color: #607894;
+          font: 12px/1.4 Inter, 'DM Sans', Arial, sans-serif;
+          text-align: center;
+        }
         #receipt-print-return {
-          display: block;
-          margin: 14px auto;
-          padding: 10px 16px;
-          border: 1px solid #9bb8d8;
-          border-radius: 8px;
-          background: #eff6ff;
-          color: #173b65;
-          font: 600 14px Arial, sans-serif;
-        }
-        @media screen {
-          html, body { width: 100% !important; min-height: 100% !important; background: #eaf1f9 !important; }
-          body { display: flex !important; flex-direction: column !important; align-items: center !important; padding: 14px !important; }
-          .receipt-print-sheet { flex: 0 0 auto !important; }
+          min-height: 42px;
+          padding: 0 17px;
+          border: 1px solid #9bbce0;
+          border-radius: 11px;
+          background: linear-gradient(180deg, #fff, #edf5ff);
+          color: #174a7a;
+          box-shadow: 0 4px 12px rgba(20, 67, 117, .08);
+          font: 700 13px Inter, 'DM Sans', Arial, sans-serif;
+          cursor: pointer;
         }
         @media print {
-          @page { size: 105mm 148mm; margin: 0; }
+          @page { size: A6 portrait; margin: 0; }
           html, body {
             width: 105mm !important; height: 148mm !important;
-            min-height: 148mm !important; max-height: 148mm !important;
-            margin: 0 !important; padding: 0 !important; overflow: hidden !important;
-            background: #fff !important;
+            min-width: 105mm !important; min-height: 148mm !important;
+            max-width: 105mm !important; max-height: 148mm !important;
+            margin: 0 !important; padding: 0 !important;
+            overflow: hidden !important; background: #fff !important;
           }
           body { display: block !important; }
-          #receipt-print-return { display: none !important; }
-          .receipt-print-sheet { page-break-after: avoid !important; break-after: avoid !important; }
+          .receipt-print-sheet {
+            width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
+            height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
+            margin: 0 !important; border-radius: 2.5mm !important;
+            box-shadow: none !important; page-break-after: avoid !important; break-after: avoid !important;
+          }
+          #receipt-print-return-wrap { display: none !important; }
         }
       `;
-      printDocument.head.appendChild(printStyle);
-      printDocument.body.appendChild(clone);
 
-      // Tombol cadangan jika browser tidak mengirim event afterprint.
-      const returnButton = printDocument.createElement("button");
-      returnButton.id = "receipt-print-return";
-      returnButton.type = "button";
-      returnButton.textContent = "Kembali ke aplikasi Kas Warga";
-      returnButton.addEventListener("click", () => printWindow.close());
-      printDocument.body.appendChild(returnButton);
-
-      let printStarted = false;
-      const startPrinting = async () => {
-        if (printStarted || printWindow.closed) return;
-        printStarted = true;
-        try {
-          await Promise.all(pendingStylesheets);
-          if (printDocument.fonts?.ready) await printDocument.fonts.ready;
-        } catch (error) {
-          // Font/style yang gagal dimuat tidak boleh menggagalkan dialog cetak.
-        }
-        if (printWindow.closed) return;
-        printWindow.requestAnimationFrame(() => {
-          printWindow.requestAnimationFrame(() => {
-            if (printWindow.closed) return;
-            printWindow.focus();
-            printWindow.print();
-          });
-        });
-      };
-
-      printWindow.addEventListener("afterprint", () => {
-        printWindow.setTimeout(() => {
-          if (!printWindow.closed) printWindow.close();
-        }, 500);
+      const printHtml = `<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kuitansi Kas Warga</title>
+  <style>${KASWARGA_RECEIPT_PRINT_CSS}\n${pageStyles}</style>
+</head>
+<body>
+  ${receiptClone.outerHTML}
+  <div id="receipt-print-return-wrap">
+    <span>Setelah dialog cetak ditutup, halaman akan kembali ke aplikasi secara otomatis.</span>
+    <button id="receipt-print-return" type="button">Kembali ke aplikasi Kas Warga</button>
+  </div>
+  <script>
+    (function () {
+      var returned = false;
+      var printRequested = false;
+      var hiddenDuringPrint = false;
+      function returnToApp() {
+        if (returned) return;
+        returned = true;
+        try { window.history.back(); } catch (error) {}
+      }
+      var returnButton = document.getElementById('receipt-print-return');
+      if (returnButton) returnButton.addEventListener('click', returnToApp);
+      window.addEventListener('afterprint', function () {
+        window.setTimeout(returnToApp, 350);
       }, { once: true });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && printRequested) hiddenDuringPrint = true;
+        else if (!document.hidden && hiddenDuringPrint && printRequested) {
+          window.setTimeout(returnToApp, 350);
+        }
+      });
+      window.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') returnToApp();
+      });
+      function startPrint() {
+        if (printRequested || returned) return;
+        printRequested = true;
+        window.setTimeout(function () {
+          if (returned) return;
+          try { window.focus(); window.print(); }
+          catch (error) {
+            var note = document.querySelector('#receipt-print-return-wrap span');
+            if (note) note.textContent = 'Dialog cetak tidak terbuka otomatis. Tekan tombol kembali, lalu coba Cetak sekali lagi.';
+          }
+        }, 550);
+      }
+      if (document.readyState === 'complete') startPrint();
+      else window.addEventListener('load', startPrint, { once: true });
+    })();
+  </script>
+</body>
+</html>`;
 
-      // Beri waktu stylesheet/font dimuat. Pengaman timer memastikan dialog
-      // tetap dibuka bila salah satu stylesheet gagal memberi event load.
-      printWindow.setTimeout(startPrinting, 900);
+      try {
+        sessionStorage.setItem("kaswarga-pending-receipt-after-print", JSON.stringify(receipt));
+      } catch (storageError) {
+        // Cetak tetap bisa berjalan meskipun penyimpanan sesi tidak tersedia.
+      }
+      const blob = new Blob([printHtml], { type: "text/html;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      window.__kasWargaReceiptPrintBlobUrl = blobUrl;
+      window.location.assign(blobUrl);
     } catch (error) {
-      try { printWindow.close(); } catch (closeError) {}
       window.alert("Dokumen cetak kuitansi tidak dapat disiapkan. Silakan coba kembali.");
     }
   };

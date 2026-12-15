@@ -4647,4 +4647,4 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 }
 
 
-/* Cetak kuitansi memakai iframe terisolasi dari src/App.jsx. */
+/* Cetak kuitansi memakai dokumen Blob mandiri dengan stylesheet yang disertakan dari App.jsx. */
