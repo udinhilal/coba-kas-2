@@ -4648,3 +4648,236 @@ html body #root .app-shell .main .topbar.apphead .apphead-logout:focus-visible {
 
 
 /* Cetak kuitansi memakai dokumen Blob mandiri dengan stylesheet yang disertakan dari App.jsx. */
+
+/* ==========================================================
+   POPUP KUITANSI KAS WARGA — GAYA NOTA KASIR LAUNDRY
+   Satu kartu putih, tanpa judul pratinjau, satu tombol cetak.
+   ========================================================== */
+.receipt-backdrop {
+  padding: 12px !important;
+  background: rgba(10, 30, 52, .72) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+.receipt-modal.receipt-modal-kas-style {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: min(100%, 460px) !important;
+  max-height: 94vh !important;
+  max-height: 94dvh !important;
+  padding: 13px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  border: 1px solid #dce5ef !important;
+  border-radius: 19px !important;
+  background: #ffffff !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .28) !important;
+  color: #1f2937 !important;
+}
+.receipt-modal-kas-style .receipt-modal-topline {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex: 0 0 31px;
+  min-height: 31px;
+}
+.receipt-modal-kas-style .receipt-close {
+  display: grid !important;
+  place-items: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 1px solid #d4e2f2 !important;
+  border-radius: 9px !important;
+  background: #ffffff !important;
+  color: #31577f !important;
+  box-shadow: none !important;
+}
+.receipt-modal-kas-style .receipt-print-sheet {
+  display: block !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 8px 5px 13px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+.receipt-modal-kas-style .receipt-modal-actions-single {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+}
+.receipt-modal-kas-style .receipt-print-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 10px 16px !important;
+  border: 1px solid #123f78 !important;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, #173b65, #126fb7) !important;
+  color: #ffffff !important;
+  font: 800 14px/1.2 Inter, 'DM Sans', Arial, sans-serif !important;
+  box-shadow: 0 5px 13px rgba(18, 76, 132, .18) !important;
+  cursor: pointer !important;
+}
+.receipt-modal-kas-style .receipt-print-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 7px rgba(18, 76, 132, .16) !important;
+}
+@media (max-width: 560px) {
+  .receipt-backdrop { padding: 8px !important; }
+  .receipt-modal.receipt-modal-kas-style {
+    width: min(100%, 440px) !important;
+    max-height: 94vh !important;
+    max-height: 94dvh !important;
+    padding: 10px !important;
+    gap: 6px !important;
+    border-radius: 17px !important;
+  }
+  .receipt-modal-kas-style .receipt-print-sheet {
+    padding: 5px 4px 10px !important;
+  }
+  .receipt-modal-kas-style .receipt-print-button {
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* ==========================================================
+   CETAK KUITANSI — HANYA PANEL KUITANSI, SATU HALAMAN ISO A6
+   Popup berada langsung di body melalui React Portal. Saat
+   mencetak, semua anak body selain backdrop kuitansi disembunyikan.
+   ========================================================== */
+@page {
+  size: A6 portrait;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    display: block !important;
+    width: 105mm !important;
+    min-width: 105mm !important;
+    max-width: 105mm !important;
+    height: 148mm !important;
+    min-height: 148mm !important;
+    max-height: 148mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #152f50 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.printing-receipt {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    overflow: hidden !important;
+  }
+  body.printing-receipt > *:not(.receipt-backdrop) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.printing-receipt .receipt-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: 105mm !important;
+    min-width: 105mm !important;
+    max-width: 105mm !important;
+    height: 148mm !important;
+    min-height: 148mm !important;
+    max-height: 148mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: auto !important;
+  }
+  body.printing-receipt .receipt-modal.receipt-modal-kas-style {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 105mm !important;
+    min-width: 105mm !important;
+    max-width: 105mm !important;
+    height: 148mm !important;
+    min-height: 148mm !important;
+    max-height: 148mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+  body.printing-receipt .receipt-modal-topline,
+  body.printing-receipt .receipt-modal-actions,
+  body.printing-receipt .receipt-close {
+    display: none !important;
+  }
+  body.printing-receipt .receipt-modal-kas-style .receipt-print-sheet {
+    display: flex !important;
+    flex: 0 0 148mm !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    width: 105mm !important;
+    min-width: 105mm !important;
+    max-width: 105mm !important;
+    height: 148mm !important;
+    min-height: 148mm !important;
+    max-height: 148mm !important;
+    margin: 0 !important;
+    padding: 4.5mm 5mm 4mm !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    transform: none !important;
+    animation: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.printing-receipt .receipt-modal-kas-style .receipt-paper-footer {
+    margin-top: auto !important;
+  }
+}
