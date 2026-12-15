@@ -5232,30 +5232,50 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     void document.body.offsetHeight;
     void source.offsetHeight;
 
-    try {
-      // Jika host Android menyediakan bridge cetak, gunakan pola KasirLaundry.
-      // Pada Chrome biasa, gunakan window.print() secara langsung dari klik.
-      const nativeBridge =
-        (window.AndroidBridge && typeof window.AndroidBridge.printPage === "function" && window.AndroidBridge) ||
-        (window.KasWargaAndroid && typeof window.KasWargaAndroid.printPage === "function" && window.KasWargaAndroid);
+    // Bridge Android dicoba terlebih dahulu seperti pada KasirLaundry.
+    // Penting: keberadaan bridge belum menjamin method printPage benar-benar
+    // tersedia/aktif pada APK yang sedang dipakai. Jika bridge melempar error,
+    // jangan hentikan proses; lanjutkan ke window.print() milik Chrome.
+    const tryNativePrint = (bridge, bridgeName) => {
+      if (!bridge || typeof bridge.printPage !== "function") return false;
+      try {
+        const result = bridge.printPage("receipt");
+        // Bridge boleh mengembalikan false untuk menandakan tidak didukung.
+        if (result === false) return false;
+        return true;
+      } catch (bridgeError) {
+        console.warn(`Bridge cetak ${bridgeName} gagal; beralih ke cetak browser.`, bridgeError);
+        return false;
+      }
+    };
 
-      if (nativeBridge) {
-        nativeBridge.printPage("receipt");
-      } else if (typeof window.print === "function") {
-        window.print();
-      } else {
+    let printStarted = tryNativePrint(window.AndroidBridge, "AndroidBridge");
+    if (!printStarted) {
+      printStarted = tryNativePrint(window.KasWargaAndroid, "KasWargaAndroid");
+    }
+
+    // Fallback utama untuk situs Vercel / Chrome Android dan browser biasa.
+    // Pemanggilan tetap sinkron dari klik tombol agar tidak kehilangan user gesture.
+    if (!printStarted) {
+      if (typeof window.print !== "function") {
         cleanup();
-        window.alert("Fitur cetak tidak tersedia pada perangkat ini.");
+        window.alert("Browser ini tidak menyediakan fungsi cetak. Buka Kas Warga melalui Chrome Android, lalu coba kembali.");
         return;
       }
 
-      // Cadangan untuk WebView yang tidak mengirim afterprint/focus.
-      fallbackTimer = window.setTimeout(cleanup, 120000);
-    } catch (error) {
-      console.error("Gagal membuka dialog cetak kuitansi:", error);
-      cleanup();
-      window.alert("Dialog cetak tidak dapat dibuka. Pastikan fitur cetak Android tersedia.");
+      try {
+        window.print();
+        printStarted = true;
+      } catch (browserError) {
+        console.error("Bridge dan cetak browser gagal membuka dialog:", browserError);
+        cleanup();
+        window.alert("Browser gagal membuka dialog cetak. Pastikan layanan Cetak/Print Spooler Android aktif, lalu buka kembali melalui Chrome.");
+        return;
+      }
     }
+
+    // Cadangan untuk WebView/Chrome yang tidak mengirim afterprint atau focus.
+    fallbackTimer = window.setTimeout(cleanup, 120000);
   };
 
   return (
