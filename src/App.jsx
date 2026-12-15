@@ -5131,178 +5131,211 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // Hindari cetak melalui AndroidBridge.printPage(). Pada versi sebelumnya,
-    // bridge dapat mencetak tampilan WebView lengkap tanpa menerapkan @media print.
-    // Sekarang browser hanya menerima satu node: salinan elemen kuitansi.
+    // Bersihkan sesi cetak lama jika browser belum mengirim afterprint.
     printCleanupRef.current?.();
 
     const printRootId = "kaswarga-receipt-print-root";
     document.getElementById(printRootId)?.remove();
-    document.getElementById("kaswarga-a6-receipt-last-print-style")?.remove();
+    document.getElementById("kaswarga-a6-receipt-print-style-v11")?.remove();
 
-    const printRoot = document.createElement("section");
+    // Buat node cetak langsung pada body. Node ini hanya berisi lembar kuitansi,
+    // bukan modal, tombol tutup, tombol cetak, maupun backdrop.
+    const printRoot = document.createElement("div");
     printRoot.id = printRootId;
-    printRoot.className = "receipt-modal receipt-modal-kas-style kaswarga-receipt-print-root";
     printRoot.setAttribute("aria-hidden", "true");
+    printRoot.setAttribute("data-print-engine", "kaswarga-a6-v11");
+    printRoot.className = "receipt-modal receipt-modal-kas-style kaswarga-receipt-print-root";
 
-    // Hanya salin kertas kuitansi. Tombol X, tombol Cetak PDF, modal, dan backdrop
-    // tidak dimasukkan ke dokumen sementara ini.
     const receiptClone = source.cloneNode(true);
     receiptClone.removeAttribute("id");
+    receiptClone.querySelectorAll("button, .receipt-close, .receipt-modal-topline, .receipt-modal-actions")
+      .forEach((node) => node.remove());
     printRoot.appendChild(receiptClone);
 
+    // Simpan kondisi asli halaman. ModalPortal mengunci body dengan position:fixed;
+    // lock tersebut harus dilepas sementara agar Android mencetak dokumen normal.
+    const originalBodyStyle = document.body.getAttribute("style");
+    const originalHtmlStyle = document.documentElement.getAttribute("style");
+    const originalBodyClass = document.body.classList.contains("printing-receipt");
+    const hiddenNodes = [];
+
+    // Simpan style setiap anak body, lalu sembunyikan langsung melalui inline style.
+    // Ini tidak bergantung pada selector @media print untuk menyembunyikan dashboard.
+    Array.from(document.body.children).forEach((node) => {
+      if (node === printRoot || node.tagName === "STYLE" || node.tagName === "SCRIPT") return;
+      hiddenNodes.push({ node, style: node.getAttribute("style") });
+      node.style.setProperty("display", "none", "important");
+      node.style.setProperty("visibility", "hidden", "important");
+    });
+
+    const setImportant = (element, declarations) => {
+      Object.entries(declarations).forEach(([property, value]) => {
+        element.style.setProperty(property, value, "important");
+      });
+    };
+
+    // Lepas sementara body lock dari popup agar browser membuat area cetak A6,
+    // bukan mencetak viewport yang sedang terkunci.
+    setImportant(document.documentElement, {
+      overflow: "visible",
+      height: "auto",
+      margin: "0",
+      padding: "0",
+    });
+    setImportant(document.body, {
+      position: "static",
+      inset: "auto",
+      top: "auto",
+      left: "auto",
+      right: "auto",
+      width: "105mm",
+      minWidth: "105mm",
+      maxWidth: "105mm",
+      height: "148mm",
+      minHeight: "148mm",
+      maxHeight: "148mm",
+      overflow: "visible",
+      margin: "0",
+      padding: "0",
+      background: "#ffffff",
+    });
+
+    // Inline style penting menjamin root cetak tampil meskipun stylesheet umum
+    // menyembunyikannya pada layar. Saat mencetak, root diposisikan di halaman.
+    setImportant(printRoot, {
+      display: "block",
+      width: "105mm",
+      minWidth: "105mm",
+      maxWidth: "105mm",
+      height: "148mm",
+      minHeight: "148mm",
+      maxHeight: "148mm",
+      margin: "0",
+      padding: "0",
+      overflow: "hidden",
+      border: "0",
+      borderRadius: "0",
+      background: "#ffffff",
+      boxShadow: "none",
+      transform: "none",
+    });
+    // Posisi off-canvas normal (bukan !important) agar @media print dapat
+    // mengembalikannya ke posisi statis saat Android merender halaman PDF.
+    printRoot.style.position = "fixed";
+    printRoot.style.top = "0";
+    printRoot.style.left = "-200vw";
+    setImportant(receiptClone, {
+      display: "flex",
+      position: "static",
+      boxSizing: "border-box",
+      flexDirection: "column",
+      width: "105mm",
+      minWidth: "105mm",
+      maxWidth: "105mm",
+      height: "148mm",
+      minHeight: "148mm",
+      maxHeight: "148mm",
+      margin: "0",
+      padding: "4.5mm 5mm 4mm",
+      overflow: "hidden",
+      border: "0",
+      borderRadius: "0",
+      background: "#ffffff",
+      boxShadow: "none",
+      transform: "none",
+    });
+
     const printStyle = document.createElement("style");
-    printStyle.id = "kaswarga-a6-receipt-last-print-style";
+    printStyle.id = "kaswarga-a6-receipt-print-style-v11";
     printStyle.textContent = `
-      #${printRootId} { display: none !important; }
-      @page { size: 105mm 148mm; margin: 0; }
+      @page { size: A6 portrait; margin: 0; }
       @media print {
         html, body {
-          display: block !important;
-          position: static !important;
-          inset: auto !important;
-          transform: none !important;
-          width: 105mm !important;
-          min-width: 105mm !important;
-          max-width: 105mm !important;
-          height: 148mm !important;
-          min-height: 148mm !important;
-          max-height: 148mm !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          overflow: hidden !important;
-          background: #fff !important;
-          background-color: #fff !important;
-          color: #152f50 !important;
-          -webkit-print-color-adjust: exact !important;
+          width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
+          height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
+          margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+          background: #fff !important; -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        html { overflow: visible !important; }
-        body.printing-receipt {
-          display: block !important;
-          position: static !important;
-          top: auto !important;
-          left: auto !important;
-          right: auto !important;
-          width: 105mm !important;
-          height: 148mm !important;
-          overflow: hidden !important;
+        body > *:not(#${printRootId}):not(style):not(script) {
+          display: none !important; visibility: hidden !important;
         }
-        body.printing-receipt > *:not(#${printRootId}):not(style) {
-          display: none !important;
-          visibility: hidden !important;
-          width: 0 !important;
-          height: 0 !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          overflow: hidden !important;
-        }
-        body.printing-receipt > #${printRootId} {
-          position: static !important;
-          inset: auto !important;
-          display: flex !important;
-          visibility: visible !important;
-          flex: 0 0 148mm !important;
-          flex-direction: column !important;
-          align-items: stretch !important;
-          justify-content: flex-start !important;
-          box-sizing: border-box !important;
-          width: 105mm !important;
-          min-width: 105mm !important;
-          max-width: 105mm !important;
-          height: 148mm !important;
-          min-height: 148mm !important;
-          max-height: 148mm !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          gap: 0 !important;
-          overflow: hidden !important;
-          border: 0 !important;
-          border-radius: 0 !important;
-          background: #fff !important;
-          background-color: #fff !important;
-          background-image: none !important;
-          box-shadow: none !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-          transform: none !important;
-          animation: none !important;
+        body > #${printRootId} {
+          display: block !important; position: static !important; inset: auto !important;
+          width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
+          height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
+          margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+          border: 0 !important; border-radius: 0 !important; background: #fff !important;
+          box-shadow: none !important; transform: none !important;
         }
         #${printRootId} .receipt-print-sheet {
-          display: flex !important;
-          flex: 0 0 148mm !important;
-          flex-direction: column !important;
-          align-self: stretch !important;
-          box-sizing: border-box !important;
-          width: 105mm !important;
-          min-width: 105mm !important;
-          max-width: 105mm !important;
-          height: 148mm !important;
-          min-height: 148mm !important;
-          max-height: 148mm !important;
-          margin: 0 !important;
-          padding: 4.5mm 5mm 4mm !important;
-          overflow: hidden !important;
-          border: 0 !important;
-          border-radius: 0 !important;
-          background: #fff !important;
-          background-color: #fff !important;
-          box-shadow: none !important;
-          transform: none !important;
-          animation: none !important;
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-          page-break-after: avoid !important;
-          break-after: avoid !important;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
+          display: flex !important; position: static !important; box-sizing: border-box !important;
+          flex-direction: column !important; width: 105mm !important; min-width: 105mm !important;
+          max-width: 105mm !important; height: 148mm !important; min-height: 148mm !important;
+          max-height: 148mm !important; margin: 0 !important; padding: 4.5mm 5mm 4mm !important;
+          overflow: hidden !important; border: 0 !important; border-radius: 0 !important;
+          background: #fff !important; box-shadow: none !important; transform: none !important;
+          break-inside: avoid !important; page-break-inside: avoid !important;
+          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
         }
         #${printRootId} .receipt-paper-footer { margin-top: auto !important; }
-        #${printRootId} .receipt-close,
-        #${printRootId} .receipt-modal-topline,
-        #${printRootId} .receipt-modal-actions,
-        #${printRootId} button { display: none !important; }
+        #${printRootId} button, #${printRootId} .receipt-close,
+        #${printRootId} .receipt-modal-topline, #${printRootId} .receipt-modal-actions {
+          display: none !important;
+        }
       }
     `;
-
-    document.body.appendChild(printStyle);
+    document.head.appendChild(printStyle);
     document.body.appendChild(printRoot);
 
     let cleaned = false;
+    let sawHidden = false;
     let fallbackTimer = null;
-    let wasHidden = false;
+    let visibilityTimer = null;
     const startedAt = Date.now();
 
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
       if (fallbackTimer) window.clearTimeout(fallbackTimer);
+      if (visibilityTimer) window.clearTimeout(visibilityTimer);
+      window.removeEventListener("afterprint", onAfterPrint);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("focus", onFocusAfterPrint);
+
       printRoot.remove();
       printStyle.remove();
-      document.body.classList.remove("printing-receipt");
-      window.removeEventListener("afterprint", onAfterPrint);
-      window.removeEventListener("focus", onFocusAfterPrint);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      hiddenNodes.forEach(({ node, style }) => {
+        if (!node.isConnected) return;
+        if (style === null) node.removeAttribute("style");
+        else node.setAttribute("style", style);
+      });
+
+      if (originalBodyStyle === null) document.body.removeAttribute("style");
+      else document.body.setAttribute("style", originalBodyStyle);
+      if (originalHtmlStyle === null) document.documentElement.removeAttribute("style");
+      else document.documentElement.setAttribute("style", originalHtmlStyle);
+      if (!originalBodyClass) document.body.classList.remove("printing-receipt");
       if (printCleanupRef.current === cleanup) printCleanupRef.current = null;
     };
 
-    const onAfterPrint = () => window.setTimeout(cleanup, 350);
+    const onAfterPrint = () => window.setTimeout(cleanup, 250);
     const onVisibilityChange = () => {
-      if (document.hidden) wasHidden = true;
-      else if (wasHidden) window.setTimeout(cleanup, 500);
+      if (document.hidden) sawHidden = true;
+      else if (sawHidden) visibilityTimer = window.setTimeout(cleanup, 400);
     };
     const onFocusAfterPrint = () => {
-      if (Date.now() - startedAt > 900) window.setTimeout(cleanup, 500);
+      if (sawHidden && Date.now() - startedAt > 700) window.setTimeout(cleanup, 300);
     };
 
     printCleanupRef.current = cleanup;
     window.addEventListener("afterprint", onAfterPrint);
-    window.addEventListener("focus", onFocusAfterPrint);
     document.addEventListener("visibilitychange", onVisibilityChange);
-
-    // Terapkan mode cetak. Semua konten asli aplikasi disembunyikan; hanya
-    // printRoot (yang berisi satu article kuitansi) menjadi anak body yang terlihat.
+    window.addEventListener("focus", onFocusAfterPrint);
     document.body.classList.add("printing-receipt");
+
+    // Paksa browser menyelesaikan layout setelah node kuitansi tunggal disiapkan.
+    void document.documentElement.offsetHeight;
     void document.body.offsetHeight;
     void printRoot.offsetHeight;
     void receiptClone.offsetHeight;
@@ -5314,7 +5347,7 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     }
 
     try {
-      // Harus dipanggil langsung dari event klik agar izin dialog cetak tidak hilang.
+      // Panggil sinkron dari klik pengguna agar dialog cetak Android diizinkan.
       window.print();
     } catch (browserError) {
       console.error("Gagal membuka dialog cetak kuitansi:", browserError);
@@ -5323,10 +5356,9 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // Fallback jika browser Android tidak mengirim event afterprint/focus.
-    fallbackTimer = window.setTimeout(cleanup, 120000);
+    // Cadangan untuk browser yang tidak mengirim afterprint / visibilitychange.
+    fallbackTimer = window.setTimeout(cleanup, 180000);
   };
-
   return (
     <ModalPortal>
       <div className="receipt-backdrop" onMouseDown={(event) => {
