@@ -5131,80 +5131,153 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       return;
     }
 
-    // Satu dokumen cetak, mengikuti alur popup nota KasirLaundry.
-    // Aturan @media print menampilkan kartu kuitansi saja.
+    // Hindari cetak melalui AndroidBridge.printPage(). Pada versi sebelumnya,
+    // bridge dapat mencetak tampilan WebView lengkap tanpa menerapkan @media print.
+    // Sekarang browser hanya menerima satu node: salinan elemen kuitansi.
     printCleanupRef.current?.();
+
+    const printRootId = "kaswarga-receipt-print-root";
+    document.getElementById(printRootId)?.remove();
+    document.getElementById("kaswarga-a6-receipt-last-print-style")?.remove();
+
+    const printRoot = document.createElement("section");
+    printRoot.id = printRootId;
+    printRoot.className = "receipt-modal receipt-modal-kas-style kaswarga-receipt-print-root";
+    printRoot.setAttribute("aria-hidden", "true");
+
+    // Hanya salin kertas kuitansi. Tombol X, tombol Cetak PDF, modal, dan backdrop
+    // tidak dimasukkan ke dokumen sementara ini.
+    const receiptClone = source.cloneNode(true);
+    receiptClone.removeAttribute("id");
+    printRoot.appendChild(receiptClone);
+
+    const printStyle = document.createElement("style");
+    printStyle.id = "kaswarga-a6-receipt-last-print-style";
+    printStyle.textContent = `
+      #${printRootId} { display: none !important; }
+      @page { size: 105mm 148mm; margin: 0; }
+      @media print {
+        html, body {
+          display: block !important;
+          position: static !important;
+          inset: auto !important;
+          transform: none !important;
+          width: 105mm !important;
+          min-width: 105mm !important;
+          max-width: 105mm !important;
+          height: 148mm !important;
+          min-height: 148mm !important;
+          max-height: 148mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+          background: #fff !important;
+          background-color: #fff !important;
+          color: #152f50 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        html { overflow: visible !important; }
+        body.printing-receipt {
+          display: block !important;
+          position: static !important;
+          top: auto !important;
+          left: auto !important;
+          right: auto !important;
+          width: 105mm !important;
+          height: 148mm !important;
+          overflow: hidden !important;
+        }
+        body.printing-receipt > *:not(#${printRootId}):not(style) {
+          display: none !important;
+          visibility: hidden !important;
+          width: 0 !important;
+          height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+        }
+        body.printing-receipt > #${printRootId} {
+          position: static !important;
+          inset: auto !important;
+          display: flex !important;
+          visibility: visible !important;
+          flex: 0 0 148mm !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          justify-content: flex-start !important;
+          box-sizing: border-box !important;
+          width: 105mm !important;
+          min-width: 105mm !important;
+          max-width: 105mm !important;
+          height: 148mm !important;
+          min-height: 148mm !important;
+          max-height: 148mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          gap: 0 !important;
+          overflow: hidden !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          background: #fff !important;
+          background-color: #fff !important;
+          background-image: none !important;
+          box-shadow: none !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          transform: none !important;
+          animation: none !important;
+        }
+        #${printRootId} .receipt-print-sheet {
+          display: flex !important;
+          flex: 0 0 148mm !important;
+          flex-direction: column !important;
+          align-self: stretch !important;
+          box-sizing: border-box !important;
+          width: 105mm !important;
+          min-width: 105mm !important;
+          max-width: 105mm !important;
+          height: 148mm !important;
+          min-height: 148mm !important;
+          max-height: 148mm !important;
+          margin: 0 !important;
+          padding: 4.5mm 5mm 4mm !important;
+          overflow: hidden !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          background: #fff !important;
+          background-color: #fff !important;
+          box-shadow: none !important;
+          transform: none !important;
+          animation: none !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          page-break-after: avoid !important;
+          break-after: avoid !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #${printRootId} .receipt-paper-footer { margin-top: auto !important; }
+        #${printRootId} .receipt-close,
+        #${printRootId} .receipt-modal-topline,
+        #${printRootId} .receipt-modal-actions,
+        #${printRootId} button { display: none !important; }
+      }
+    `;
+
+    document.body.appendChild(printStyle);
+    document.body.appendChild(printRoot);
 
     let cleaned = false;
     let fallbackTimer = null;
     let wasHidden = false;
     const startedAt = Date.now();
-    const printStyleId = "kaswarga-a6-receipt-last-print-style";
-    const previousPrintStyle = document.getElementById(printStyleId);
-    previousPrintStyle?.remove();
-    const printStyle = document.createElement("style");
-    printStyle.id = printStyleId;
-    printStyle.textContent = `
-      @page { size: A6 portrait; margin: 0; }
-      @media print {
-        html, body {
-          display: block !important;
-          width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
-          height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
-          margin: 0 !important; padding: 0 !important; overflow: hidden !important;
-          background: #fff !important; color: #152f50 !important;
-          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-        }
-        body.printing-receipt { position: static !important; inset: auto !important; transform: none !important; overflow: hidden !important; }
-        body.printing-receipt > #root,
-        body.printing-receipt > *:not(.receipt-backdrop):not(#${printStyleId}) {
-          display: none !important; visibility: hidden !important;
-          width: 0 !important; height: 0 !important; overflow: hidden !important;
-        }
-        body.printing-receipt > .receipt-backdrop {
-          position: static !important; inset: auto !important; display: flex !important;
-          align-items: stretch !important; justify-content: center !important;
-          width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
-          height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
-          margin: 0 !important; padding: 0 !important; overflow: hidden !important;
-          border: 0 !important; border-radius: 0 !important; background: #fff !important;
-          box-shadow: none !important; backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important; z-index: auto !important;
-        }
-        body.printing-receipt .receipt-modal.receipt-modal-kas-style {
-          display: flex !important; flex: 0 0 auto !important; flex-direction: column !important;
-          align-items: stretch !important; justify-content: flex-start !important;
-          width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
-          height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
-          margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: hidden !important;
-          border: 0 !important; border-radius: 0 !important; background: #fff !important;
-          box-shadow: none !important;
-        }
-        body.printing-receipt .receipt-modal-topline,
-        body.printing-receipt .receipt-modal-actions,
-        body.printing-receipt .receipt-close { display: none !important; }
-        body.printing-receipt .receipt-modal-kas-style .receipt-print-sheet {
-          display: flex !important; flex: 0 0 148mm !important; flex-direction: column !important;
-          align-self: stretch !important; box-sizing: border-box !important;
-          width: 105mm !important; min-width: 105mm !important; max-width: 105mm !important;
-          height: 148mm !important; min-height: 148mm !important; max-height: 148mm !important;
-          margin: 0 !important; padding: 4.5mm 5mm 4mm !important; overflow: hidden !important;
-          border: 0 !important; border-radius: 0 !important; background: #fff !important;
-          box-shadow: none !important; transform: none !important; animation: none !important;
-          break-inside: avoid !important; page-break-inside: avoid !important;
-          page-break-after: avoid !important; break-after: avoid !important;
-          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-        }
-        body.printing-receipt .receipt-modal-kas-style .receipt-paper-footer { margin-top: auto !important; }
-      }
-    `;
-    // Diletakkan sesudah root aplikasi, supaya aturan ini menang dari style laporan A4 lama.
-    document.body.appendChild(printStyle);
 
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
       if (fallbackTimer) window.clearTimeout(fallbackTimer);
+      printRoot.remove();
       printStyle.remove();
       document.body.classList.remove("printing-receipt");
       window.removeEventListener("afterprint", onAfterPrint);
@@ -5213,13 +5286,13 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
       if (printCleanupRef.current === cleanup) printCleanupRef.current = null;
     };
 
-    const onAfterPrint = () => window.setTimeout(cleanup, 300);
+    const onAfterPrint = () => window.setTimeout(cleanup, 350);
     const onVisibilityChange = () => {
       if (document.hidden) wasHidden = true;
-      else if (wasHidden) window.setTimeout(cleanup, 450);
+      else if (wasHidden) window.setTimeout(cleanup, 500);
     };
     const onFocusAfterPrint = () => {
-      if (Date.now() - startedAt > 900) window.setTimeout(cleanup, 450);
+      if (Date.now() - startedAt > 900) window.setTimeout(cleanup, 500);
     };
 
     printCleanupRef.current = cleanup;
@@ -5227,54 +5300,30 @@ function ReceiptPreviewModal({ receipt, communityIdentityLine, communityLocation
     window.addEventListener("focus", onFocusAfterPrint);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    // Terapkan mode cetak dan flush layout sebelum meminta dialog Android.
+    // Terapkan mode cetak. Semua konten asli aplikasi disembunyikan; hanya
+    // printRoot (yang berisi satu article kuitansi) menjadi anak body yang terlihat.
     document.body.classList.add("printing-receipt");
     void document.body.offsetHeight;
-    void source.offsetHeight;
+    void printRoot.offsetHeight;
+    void receiptClone.offsetHeight;
 
-    // Bridge Android dicoba terlebih dahulu seperti pada KasirLaundry.
-    // Penting: keberadaan bridge belum menjamin method printPage benar-benar
-    // tersedia/aktif pada APK yang sedang dipakai. Jika bridge melempar error,
-    // jangan hentikan proses; lanjutkan ke window.print() milik Chrome.
-    const tryNativePrint = (bridge, bridgeName) => {
-      if (!bridge || typeof bridge.printPage !== "function") return false;
-      try {
-        const result = bridge.printPage("receipt");
-        // Bridge boleh mengembalikan false untuk menandakan tidak didukung.
-        if (result === false) return false;
-        return true;
-      } catch (bridgeError) {
-        console.warn(`Bridge cetak ${bridgeName} gagal; beralih ke cetak browser.`, bridgeError);
-        return false;
-      }
-    };
-
-    let printStarted = tryNativePrint(window.AndroidBridge, "AndroidBridge");
-    if (!printStarted) {
-      printStarted = tryNativePrint(window.KasWargaAndroid, "KasWargaAndroid");
+    if (typeof window.print !== "function") {
+      cleanup();
+      window.alert("Browser ini tidak menyediakan fungsi cetak. Buka Kas Warga melalui Chrome Android dan coba kembali.");
+      return;
     }
 
-    // Fallback utama untuk situs Vercel / Chrome Android dan browser biasa.
-    // Pemanggilan tetap sinkron dari klik tombol agar tidak kehilangan user gesture.
-    if (!printStarted) {
-      if (typeof window.print !== "function") {
-        cleanup();
-        window.alert("Browser ini tidak menyediakan fungsi cetak. Buka Kas Warga melalui Chrome Android, lalu coba kembali.");
-        return;
-      }
-
-      try {
-        window.print();
-        printStarted = true;
-      } catch (browserError) {
-        console.error("Bridge dan cetak browser gagal membuka dialog:", browserError);
-        cleanup();
-        window.alert("Browser gagal membuka dialog cetak. Pastikan layanan Cetak/Print Spooler Android aktif, lalu buka kembali melalui Chrome.");
-        return;
-      }
+    try {
+      // Harus dipanggil langsung dari event klik agar izin dialog cetak tidak hilang.
+      window.print();
+    } catch (browserError) {
+      console.error("Gagal membuka dialog cetak kuitansi:", browserError);
+      cleanup();
+      window.alert("Dialog cetak tidak dapat dibuka. Pastikan layanan Cetak/Print Spooler Android aktif, lalu coba kembali.");
+      return;
     }
 
-    // Cadangan untuk WebView/Chrome yang tidak mengirim afterprint atau focus.
+    // Fallback jika browser Android tidak mengirim event afterprint/focus.
     fallbackTimer = window.setTimeout(cleanup, 120000);
   };
 
